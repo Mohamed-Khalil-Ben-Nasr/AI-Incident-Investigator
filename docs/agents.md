@@ -1,0 +1,67 @@
+# Investigating with OpenAI
+
+Start with a synthetic incident. Set `OPENAI_API_KEY` in your shell or secret manager and set `OPENAI_MODEL` to a model ID available to your account that supports both function calling and structured outputs. Override it with `--model` for one run. Each investigation below sends data to OpenAI and can incur charges.
+
+```sh
+uv run investigator run examples/incidents/01.json --provider openai --mode fixed
+uv run investigator run examples/incidents/01.json --provider openai --mode single
+uv run investigator run examples/incidents/01.json --provider openai --mode multi
+```
+
+## What changes between modes?
+
+| Mode | Input and decisions | Model turn limit |
+| --- | --- | --- |
+| `fixed` | One predetermined evidence packet goes directly to the Responses API. | 1 |
+| `single` | A lead agent starts with the incident and selects evidence through MCP. | 12 |
+| `multi` | Three specialists investigate in parallel. A lead checks their findings against the original evidence and writes the report. | 21 total |
+
+The multi-agent workflow has a fixed delegation order. In [roles.py](../src/incident_investigator/agents/roles.py) each specialist gets its own instructions, MCP tool allowlist and model context.
+
+| Role | Tools | Turns |
+| --- | --- | --- |
+| Metrics | `query_metrics` | 4 |
+| Requests | `search_traces`, `get_trace`, `search_logs` | 6 |
+| Knowledge | `search_knowledge` | 4 |
+| Lead | All five | 7 |
+
+Each specialist returns observations, evidence IDs and uncertainties. The lead receives those summaries and the original incident. It can check the evidence itself. For example, if the gateway reports a timeout and a downstream payment call is slow, the lead can inspect the full trace before attributing the failure to either service. Runbooks supply hypotheses. Telemetry must support a diagnosis.
+
+## Follow a run through the code
+
+1. [The orchestrator](../src/incident_investigator/agents/__init__.py) chooses the direct API or the Agents SDK. A task group runs the specialists concurrently and cancels outstanding work if a sibling fails.
+2. Every SDK role opens a separate stdio MCP session. The first turn requires a tool call. Subsequent turns can select another tool or return a structured result. The server enforces a [shared call budget](../src/incident_investigator/tools.py).
+3. The lead and fixed baseline return the same [Diagnosis](../src/incident_investigator/models.py). A valid schema alone cannot verify the cause. Review the cited observations, alternatives and next checks. Missing or conflicting evidence should produce an inconclusive report.
+4. Compare reported input tokens, output tokens and model requests across roles. One model turn can include many tokens. The multi-agent configuration allows more turns, so compare total usage and time alongside accuracy. Request counts exclude transport retries.
+
+The model stage has a 180-second deadline and a 4,096-output-token limit per response. An individual API request has a 45-second timeout and at most one SDK retry. These limits do not cap total cost.
+
+## Tool access and measurement
+
+An MCP client can start the standalone server with `uv run investigator mcp examples/incidents/09.json` from the repository root. It uses stdio and waits for a client. The agent modes start it automatically. The five tools share a limit of 25 calls per investigation.
+
+| Tool | Result limit |
+| --- | --- |
+| `query_metrics(service)` | 40 measurements with available baselines |
+| `search_logs(service, query)` | 24 messages matching a substring or trace ID |
+| `search_traces(service)` | 24 spans, errors first |
+| `get_trace(trace_id)` | 64 spans, preserving failed branches where possible |
+| `search_knowledge(query, service)` | 3 runbook passages |
+
+The service filter is optional. Add `--trace .investigator/spans.jsonl` to a run to write local OpenTelemetry spans. Tool calls inside MCP subprocesses appear in the report's call journal. The parent trace covers the investigation and SDK roles.
+
+To evaluate a mode across all eight synthetic cases, replace `run examples/incidents/01.json` with `benchmark` and add `--out .investigator/results.json`. This can make many billable requests. Start with one case and check its usage first.
+
+The separate `--provider codex` option uses a signed-in Codex CLI in a temporary directory. It sends the same four fixed tool results as the direct API baseline and requests a schema-constrained report. The CLI has no investigator tools. The [saved demo report](../examples/reports/demo-codex.json) shows that path.
+
+## Data boundary and testing
+
+The incident description, retrieved telemetry, document passages and specialist summaries can be sent to OpenAI. Review and redact them before using real incidents. The code requests `store=False`, disables hosted Agents SDK tracing and records role-level counters in local OpenTelemetry spans. These settings do not guarantee zero data retention. The model receives only read-only evidence tools. The MCP child receives the standard MCP environment and any configured Pinecone credentials.
+
+```sh
+uv run pytest tests/test_agents.py -q
+```
+
+These tests replace the OpenAI HTTP endpoint with scripted responses. They exercise the real SDK, structured parsing, MCP subprocesses, tool filters, turn limits and cancellation without billing. They do not measure model quality or verify access to a particular model.
+
+See the [Responses structured output guide](https://developers.openai.com/api/docs/guides/structured-outputs) and the [Agents SDK MCP guide](https://openai.github.io/openai-agents-python/mcp/) for the integration details.
