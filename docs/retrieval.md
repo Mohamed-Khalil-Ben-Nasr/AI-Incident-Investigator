@@ -49,12 +49,20 @@ The neural default keeps fusion and skips reranking. BM25 also retrieved every l
 
 The [adapter](../src/incident_investigator/knowledge/providers.py) uses the [Pinecone Documents search API](https://docs.pinecone.io/reference/api/2026-10/data-plane/search_documents) and [hosted reranking](https://docs.pinecone.io/reference/api/2026-04/inference/rerank). Its HTTP contract has offline tests. Live account verification is pending.
 
-1. Configure a document index with [integrated semantic search](https://docs.pinecone.io/guides/search/semantic-search) on the string field `chunk_text`, a filterable string field `service` and a string field `source`. Use a compatible embedding model such as `llama-text-embed-v2`.
-2. Copy [.env.example](../.env.example) to `.env`. Set `PINECONE_API_KEY`, `PINECONE_INDEX_HOST` and a dedicated `PINECONE_NAMESPACE`. Keep the file private. Indexing sends document text, writes records and deletes stale IDs. Queries and reranking may incur charges.
-3. Start with the bundled, synthetic runbooks.
+If you have no local `.env`, copy [.env.example](../.env.example) to `.env`. Keep the file private. Add `PINECONE_API_KEY` from a dedicated Pinecone project. Check the index with the first command. Use the second only if you want to create a missing index. Provisioning, indexing and queries can incur charges.
+
+```sh
+uv run --env-file .env investigator setup-pinecone
+uv run --env-file .env investigator setup-pinecone --create
+```
+
+The [setup command](../src/incident_investigator/knowledge/provision.py) checks `ai-incident-runbooks` by default. Use `--name` for a different index. Creation requests a managed, on-demand index on AWS in `us-east-1` with [integrated embeddings](https://docs.pinecone.io/guides/search/integrated-embedding) from `llama-text-embed-v2` on `chunk_text`. Setup leaves existing indexes unchanged and checks the schema before returning a host.
+
+Copy the returned `PINECONE_INDEX_HOST` value into `.env`. Use a dedicated `PINECONE_NAMESPACE` for these examples. Indexing sends document text and metadata to Pinecone and removes stale IDs. Start with a vector-only query to verify remote retrieval before trying hybrid search.
 
 ```sh
 uv run --env-file .env investigator index --retrieval pinecone
+uv run --env-file .env investigator search "pool saturated" --service payment --retrieval pinecone --variant vector
 uv run --env-file .env investigator search "pool saturated" --retrieval pinecone --variant hybrid
 uv run --env-file .env investigator search "pool saturated" --retrieval pinecone --variant reranked
 ```

@@ -22,6 +22,12 @@ def parser():
     commands = root.add_subparsers(dest="command", required=True)
     serve = commands.add_parser("serve", help="Open the local-only investigation API and dashboard")
     serve.add_argument("--port", type=int, default=8000)
+    setup = commands.add_parser(
+        "setup-pinecone", help="Check a dedicated runbook index and report its host"
+    )
+    setup.add_argument("--name", default="ai-incident-runbooks")
+    setup.add_argument("--create", action="store_true", help="Create an on-demand index if missing")
+    setup.add_argument("--out", type=Path)
     capture = commands.add_parser(
         "capture", help="Freeze observations from the configured backends"
     )
@@ -72,6 +78,10 @@ def parser():
 
 
 def execute(args):
+    if args.command == "setup-pinecone":
+        from .knowledge.provision import provision
+
+        return provision(args.name, create=args.create)
     if args.command == "serve":
         import uvicorn
 

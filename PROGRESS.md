@@ -28,3 +28,11 @@
 - Tested all five tools over stdio, plus the four-role workflow with the real OpenAI Agents SDK, real MCP subprocesses and scripted model responses.
 - Installed the locked package in separate clean copies on Python 3.12 and 3.13 with provider credentials unset. Both passed all 31 tests, Ruff lint and formatting, case 09 replay, the eight-case rules benchmark and the 20-query local retrieval evaluation.
 - Live OpenAI Responses API, Agents SDK model calls and Pinecone operations remain unverified. The local FastEmbed benchmark and the two Codex reports used actual models.
+
+## 2026-12-23 · Resumable experiments
+
+- Added a short, local handoff for the next session. `AGENTS.md` points to it and to this milestone log on fresh checkouts. The handoff records the current task, last verified result, blockers and next command.
+- Started a paired single-agent and multi-agent benchmark on the eight synthetic incidents. Each completed investigation gets its own checkpoint so a session can resume in the middle of a pair. A remote-only search checks Pinecone before model calls begin.
+- Added an opt-in command for checking or provisioning a dedicated Pinecone index. Live verification and the first OpenAI pair are pending credentials.
+- Verified 44 offline tests on Python 3.13, including empty Pinecone search, delayed index readiness, resuming a partial pair, extending the pilot to eight pairs, input changes and an interrupted request with unknown billing. Ruff checks passed. Replayed all eight rules cases with eight service and status matches and reran the 20-query local retrieval evaluation.
+- Next, follow [Pinecone setup](docs/retrieval.md#optional-pinecone-setup) and [the paired pilot](docs/agents.md#compare-single-and-multi-on-the-same-incidents). Check the saved status and live provider usage before extending the experiment.

@@ -54,6 +54,23 @@ To evaluate a mode across all eight synthetic cases, replace `run examples/incid
 
 The separate `--provider codex` option uses a signed-in Codex CLI in a temporary directory. It sends the same four fixed tool results as the direct API baseline and requests a schema-constrained report. The CLI has no investigator tools. The [saved demo report](../examples/reports/demo-codex.json) shows that path.
 
+## Compare single and multi on the same incidents
+
+Complete [Pinecone setup](retrieval.md#optional-pinecone-setup) and add `OPENAI_API_KEY` to the private `.env`. The [comparison script](../scripts/compare_agents.py) defaults to `gpt-5.4-mini-2026-03-17` if `OPENAI_MODEL` is blank. Start with one pair, then inspect usage before expanding the run.
+
+```sh
+uv run --env-file .env python scripts/compare_agents.py --limit 1
+uv run python scripts/compare_agents.py --status
+# Optional. Finish the eight pairs, including the saved pilot.
+uv run --env-file .env python scripts/compare_agents.py --limit 8
+```
+
+Both modes get the same model, frozen incident and access to hybrid retrieval with Pinecone and SQLite BM25. A remote-only payment runbook query must succeed before either agent starts. The first mode alternates between cases. The multi-agent team has more total turns, so compare usage and time alongside diagnosis quality.
+
+- The benchmark counts matching service and status across all eight cases, citations of at least one labeled signal on five fault cases, and correct abstentions on three inconclusive cases. A matching service alone cannot establish the cause. Review each explanation and its evidence.
+- Each completed investigation is saved to `.investigator/agent-comparison.json`. Run one copy at a time. The `--status` command reads the checkpoint locally. A repeat of the same limit skips completed work. Changed inputs, prompts, model or Pinecone target require a separate checkpoint. Move the old file aside to start a new experiment.
+- A crash can leave an unfinished request. Check provider usage and confirm the previous process stopped before adding `--retry-unfinished` to the same command. Token and latency summaries cover saved reports only. Failed attempts and retries may still incur charges.
+
 ## Data boundary and testing
 
 The incident description, retrieved telemetry, document passages and specialist summaries can be sent to OpenAI. Review and redact them before using real incidents. The code requests `store=False`, disables hosted Agents SDK tracing and records role-level counters in local OpenTelemetry spans. These settings do not guarantee zero data retention. The model receives only read-only evidence tools. The MCP child receives the standard MCP environment and any configured Pinecone credentials.

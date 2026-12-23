@@ -69,6 +69,8 @@ See [OpenAI modes and limits](docs/agents.md), [runbook search and Pinecone](doc
 - **Incident replay.** The deterministic baseline matched the expected service and status on [eight synthetic cases](benchmarks/results/rules.json), including three inconclusive cases. These are development fixtures for regression testing. Case 09 is a separate Docker capture. Model accuracy remains unmeasured.
 - **Runbook search.** On [20 labeled queries](benchmarks/retrieval.json) over 16 runbooks, hybrid BM25 and dense retrieval reached 0.950 MRR@5. Adding a cross-encoder reduced MRR@5 to 0.925 and increased median query time from 3.2 ms to 47.6 ms. [Measurements and limitations](docs/retrieval.md#measured-trade-offs) explain why hybrid is the FastEmbed default.
 
+For a live comparison, [start with one single-agent and multi-agent pair](docs/agents.md#compare-single-and-multi-on-the-same-incidents). The script saves each report separately so you can review usage before running more cases.
+
 ```sh
 uv run pytest -q
 uv run investigator benchmark --out .investigator/rules.json

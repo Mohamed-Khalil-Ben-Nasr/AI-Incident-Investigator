@@ -9,6 +9,16 @@ from pathlib import Path
 
 import httpx
 
+PINECONE_VERSION = "2026-10"
+
+
+def index_host(value: str) -> str:
+    """Only send the API key to a Pinecone data-plane host."""
+    host = value.removeprefix("https://").rstrip("/")
+    if not re.fullmatch(r"[a-zA-Z0-9.-]+\.pinecone\.io", host):
+        raise ValueError("Set PINECONE_INDEX_HOST to a Pinecone index host.")
+    return host
+
 
 @lru_cache(maxsize=2)
 def load_model(name: str, directory: Path, *, reranker: bool):
@@ -57,14 +67,14 @@ class Pinecone:
 
     def __init__(self):
         key = os.getenv("PINECONE_API_KEY")
-        host = os.getenv("PINECONE_INDEX_HOST", "").removeprefix("https://").rstrip("/")
+        host = index_host(os.getenv("PINECONE_INDEX_HOST", ""))
         namespace = os.getenv("PINECONE_NAMESPACE", "incident-runbooks")
-        if not key or not re.fullmatch(r"[a-zA-Z0-9.-]+\.pinecone\.io", host):
-            raise ValueError("Set PINECONE_API_KEY and the Pinecone index host PINECONE_INDEX_HOST")
+        if not key:
+            raise ValueError("Set PINECONE_API_KEY")
         if not re.fullmatch(r"[\w-]+", namespace):
             raise ValueError("Invalid PINECONE_NAMESPACE")
         self.identity = f"https://{host}/namespaces/{namespace}/documents"
-        self.headers = {"Api-Key": key, "X-Pinecone-Api-Version": "2026-10"}
+        self.headers = {"Api-Key": key, "X-Pinecone-Api-Version": PINECONE_VERSION}
 
     def _post(self, url: str, body: dict) -> dict:
         # Documents and hosted inference have different API version schedules.
