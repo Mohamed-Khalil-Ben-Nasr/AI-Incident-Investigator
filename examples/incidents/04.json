@@ -1,0 +1,108 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "Product detail requests have started returning 500s.",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd04",
+      "timestamp": "2026-12-18T18:01:58.000Z",
+      "name": "GET /products/{id}",
+      "duration_ms": 131,
+      "error": true,
+      "summary": "GET /products/{id} failed in 131 ms"
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "recommendation",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd04",
+      "timestamp": "2026-12-18T18:01:58.005Z",
+      "parent_id": "T1",
+      "name": "ListRecommendations",
+      "duration_ms": 39,
+      "error": false,
+      "summary": "ListRecommendations completed in 39 ms"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "product-catalog",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd04",
+      "timestamp": "2026-12-18T18:01:58.048Z",
+      "parent_id": "T1",
+      "name": "GetProduct",
+      "duration_ms": 81,
+      "error": true,
+      "summary": "GetProduct failed in 81 ms"
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "postgres",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd04",
+      "timestamp": "2026-12-18T18:01:58.050Z",
+      "parent_id": "T3",
+      "name": "SELECT",
+      "duration_ms": 14,
+      "error": false,
+      "summary": "SELECT completed in 14 ms"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "frontend",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "HTTP 500",
+      "baseline": 0,
+      "value": 29,
+      "unit": "%",
+      "summary": "HTTP 500 rose from 0 to 29 %"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "gRPC INTERNAL error rate",
+      "baseline": 0.2,
+      "value": 31,
+      "unit": "%",
+      "summary": "gRPC INTERNAL error rate rose from 0.2 to 31 %"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "postgres",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "SQL p95",
+      "baseline": 12,
+      "value": 13,
+      "unit": "ms",
+      "summary": "SQL p95 rose from 12 to 13 ms"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "frontend",
+      "timestamp": "2026-12-18T18:01:58.130Z",
+      "summary": "GetProduct returned INTERNAL",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd04"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "product-catalog",
+      "timestamp": "2026-12-18T18:01:58.127Z",
+      "summary": "GetProduct handler exception while decoding product attributes. Invalid JSON.",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd04"
+    }
+  ]
+}

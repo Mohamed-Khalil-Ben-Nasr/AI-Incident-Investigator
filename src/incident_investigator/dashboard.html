@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident Investigator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+    <rect width="36" height="36" rx="10" fill="#bdf17c"/>
+    <path d="M6 19h6l4-10 5 18 4-11 2 3h3" stroke="#102b27" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>
+  </svg>
+  <strong>Incident Investigator</strong>
+  <div class="actions">
+    <button id="open">Open JSON</button>
+    <input hidden id="file" type="file" accept=".json,application/json">
+    <button id="save" disabled>Export report ↓</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="toolbar">
+    <label for="cases">Replay</label>
+    <select id="cases" aria-label="Choose a case"></select>
+    <button id="run">Run locally</button>
+  </div>
+  <p role="alert" id="error" hidden></p>
+  <section id="overview" hidden>
+    <div class="eyebrow" id="context"></div>
+    <h1 id="symptom"></h1>
+    <div class="sub" id="time"></div>
+  </section>
+  <div class="layout" id="result" hidden>
+    <div>
+      <article class="analysis">
+        <div class="row"><span class="eyebrow" id="verdict"></span><span id="mode"></span></div>
+        <h2 id="service"></h2>
+        <p id="cause"></p>
+        <div class="chips" id="citations"></div>
+        <hr>
+        <h3>Next checks</h3>
+        <ol id="next"></ol>
+        <details><summary>Other explanations</summary><ul id="alternatives"></ul></details>
+      </article>
+      <article>
+        <div class="row"><h3>Investigation activity</h3><span class="mono" id="elapsed"></span></div>
+        <div id="stats" class="sub"></div>
+        <div id="calls"></div>
+      </article>
+    </div>
+    <div class="signals">
+      <article id="tracePanel">
+        <div class="row"><h3>Request trace</h3><select id="traces" aria-label="Select trace"></select></div>
+        <div id="waterfall"></div>
+      </article>
+      <article id="details">
+        <div class="row"><h3>Evidence</h3><label class="sub"><input type="checkbox" id="only"> Cited only</label></div>
+        <nav id="tabs" aria-label="Evidence filters"></nav>
+        <div id="evidence"></div>
+      </article>
+    </div>
+  </div>
+  <footer>Read-only investigation · Times in UTC · Local runs use rules and the bundled runbooks</footer>
+</main>
+</body></html>

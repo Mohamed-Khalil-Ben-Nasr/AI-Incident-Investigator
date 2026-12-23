@@ -1,0 +1,85 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Checkout reports failures during the inventory and shipping checks.",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd07",
+      "timestamp": "2026-12-18T18:01:58.000Z",
+      "name": "PlaceOrder",
+      "duration_ms": 1285,
+      "error": true,
+      "summary": "PlaceOrder failed in 1285 ms"
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "inventory",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd07",
+      "timestamp": "2026-12-18T18:01:58.005Z",
+      "parent_id": "T1",
+      "name": "Reserve",
+      "duration_ms": 900,
+      "error": true,
+      "summary": "Reserve failed in 900 ms"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "shipping",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd07",
+      "timestamp": "2026-12-18T18:01:58.007Z",
+      "parent_id": "T1",
+      "name": "GetQuote",
+      "duration_ms": 1100,
+      "error": true,
+      "summary": "GetQuote failed in 1100 ms"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "quote failures",
+      "baseline": 3,
+      "value": 140,
+      "unit": "requests",
+      "summary": "quote failures rose from 3 to 140 requests"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "inventory",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "reservation failures",
+      "baseline": 4,
+      "value": 122,
+      "unit": "requests",
+      "summary": "reservation failures rose from 4 to 122 requests"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "inventory",
+      "timestamp": "2026-12-18T18:01:58.904Z",
+      "summary": "Reservation timed out",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd07"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "shipping",
+      "timestamp": "2026-12-18T18:01:59.105Z",
+      "summary": "Quote timed out",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd07"
+    }
+  ]
+}

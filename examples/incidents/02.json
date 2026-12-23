@@ -1,0 +1,114 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "Cart views intermittently return HTTP 503.",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd02",
+      "timestamp": "2026-12-18T18:01:58.000Z",
+      "name": "GET /cart",
+      "duration_ms": 152,
+      "error": true,
+      "summary": "GET /cart failed in 152 ms"
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "cart",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd02",
+      "timestamp": "2026-12-18T18:01:58.005Z",
+      "parent_id": "T1",
+      "name": "GetCart",
+      "duration_ms": 141,
+      "error": true,
+      "summary": "GetCart failed in 141 ms"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "redis",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd02",
+      "timestamp": "2026-12-18T18:01:58.008Z",
+      "parent_id": "T2",
+      "name": "GET",
+      "duration_ms": 5,
+      "error": false,
+      "summary": "GET completed in 5 ms"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "container working set",
+      "baseline": 184,
+      "value": 511,
+      "unit": "MiB",
+      "summary": "container working set rose from 184 to 511 MiB"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "GET p95",
+      "baseline": 4,
+      "value": 5,
+      "unit": "ms",
+      "summary": "GET p95 rose from 4 to 5 ms"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "frontend",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "error rate",
+      "baseline": 0.4,
+      "value": 9.8,
+      "unit": "%",
+      "summary": "error rate rose from 0.4 to 9.8 %"
+    },
+    {
+      "id": "M4",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "container restarts",
+      "baseline": 0,
+      "value": 6,
+      "unit": "restarts",
+      "summary": "container restarts rose from 0 to 6 restarts"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:01:58.143Z",
+      "summary": "Worker terminated. OOMKilled at container memory limit of 512 MiB.",
+      "error": true
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "frontend",
+      "timestamp": "2026-12-18T18:01:58.147Z",
+      "summary": "GetCart failed with UNAVAILABLE",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd02"
+    },
+    {
+      "id": "L3",
+      "kind": "log",
+      "service": "redis",
+      "timestamp": "2026-12-18T18:01:57.100Z",
+      "summary": "Background snapshot completed",
+      "error": false
+    }
+  ]
+}

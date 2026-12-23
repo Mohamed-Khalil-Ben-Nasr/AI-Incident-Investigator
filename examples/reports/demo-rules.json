@@ -1,0 +1,107 @@
+{
+  "incident": {
+    "symptom": "Some customers report failed orders",
+    "service": "checkout",
+    "start": "2026-12-23T01:28:48Z",
+    "end": "2026-12-23T01:31:35Z"
+  },
+  "diagnosis": {
+    "service": "payment",
+    "cause": "charge error in 1.1 ms. Payment request failed. Invalid token. The sampled payment error rate was 100.0% (no baseline).",
+    "evidence_ids": [
+      "Tc46fed5efe6b857c",
+      "T37062446f2576902",
+      "M84d15fd88c0e2061",
+      "D828e369b7a180685"
+    ],
+    "alternatives": [
+      "An unobserved dependency or upstream input could explain the payment failure."
+    ],
+    "next_steps": [
+      "Compare failed and successful payment requests by revision and replica.",
+      "Review Payment HTTP 500 and gRPC failures / Charge handler exceptions."
+    ],
+    "status": "likely"
+  },
+  "evidence": [
+    {
+      "id": "Tc46fed5efe6b857c",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-23T01:31:20.917283Z",
+      "summary": "oteldemo.CheckoutService/PlaceOrder error in 23.2 ms. failed to charge card: could not charge the card: rpc error: code = Unknown desc = Payment request failed. Invalid token.",
+      "name": "oteldemo.CheckoutService/PlaceOrder",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "duration_ms": 23.205792,
+      "error": true
+    },
+    {
+      "id": "T37062446f2576902",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-23T01:31:20.938000Z",
+      "summary": "charge error in 1.1 ms. Payment request failed. Invalid token.",
+      "name": "charge",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "parent_id": "Tc05d024c51a75749",
+      "duration_ms": 1.083625,
+      "error": true
+    },
+    {
+      "id": "M84d15fd88c0e2061",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-23T01:31:35Z",
+      "summary": "error_rate 1 fraction",
+      "name": "error_rate",
+      "value": 1.0,
+      "unit": "fraction",
+      "error": false
+    },
+    {
+      "id": "D828e369b7a180685",
+      "service": "payment",
+      "source": "payment/errors.md",
+      "text": "Payment HTTP 500 and gRPC failures / Charge handler exceptions\nGroup failures by response code, method, release and replica. An increase in HTTP 500 or gRPC INTERNAL with a matching exception inside the payment handler points to a local defect. Check whether a downstream call failed first. Compare the affected cohort with a stable revision before recommending rollback. Verify recovery with successful authorization rates and a falling error count.",
+      "score": 5.900245331755109
+    }
+  ],
+  "stats": {
+    "run_id": "22f9026a787e4553805c8b60d10af29a",
+    "provider": "local",
+    "mode": "rules",
+    "model": null,
+    "retrieval": "local",
+    "variant": "bm25",
+    "duration_ms": 5.21,
+    "calls": [
+      {
+        "tool": "query_metrics",
+        "ms": 0.016,
+        "returned": 8
+      },
+      {
+        "tool": "search_logs",
+        "ms": 0.012,
+        "returned": 5
+      },
+      {
+        "tool": "search_traces",
+        "ms": 0.01,
+        "returned": 8
+      },
+      {
+        "tool": "get_trace",
+        "ms": 0.024,
+        "returned": 17
+      },
+      {
+        "tool": "search_knowledge",
+        "ms": 0.426,
+        "returned": 3
+      }
+    ]
+  }
+}

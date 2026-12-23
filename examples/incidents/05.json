@@ -1,0 +1,95 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Monitor reported a possible increase in checkout latency.",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd05",
+      "timestamp": "2026-12-18T18:01:58.000Z",
+      "name": "PlaceOrder",
+      "duration_ms": 168,
+      "error": false,
+      "summary": "PlaceOrder completed in 168 ms"
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "payment",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd05",
+      "timestamp": "2026-12-18T18:01:58.033Z",
+      "parent_id": "T1",
+      "name": "Charge",
+      "duration_ms": 79,
+      "error": false,
+      "summary": "Charge completed in 79 ms"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "cart",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd05",
+      "timestamp": "2026-12-18T18:01:58.115Z",
+      "parent_id": "T1",
+      "name": "EmptyCart",
+      "duration_ms": 19,
+      "error": false,
+      "summary": "EmptyCart completed in 19 ms"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "p95 latency",
+      "baseline": 171,
+      "value": 175,
+      "unit": "ms",
+      "summary": "p95 latency rose from 171 to 175 ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "p95 latency",
+      "baseline": 81,
+      "value": 86,
+      "unit": "ms",
+      "summary": "p95 latency rose from 81 to 86 ms"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "inventory",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "reservation failures",
+      "baseline": 1,
+      "value": 67,
+      "unit": "requests",
+      "summary": "reservation failures rose from 1 to 67 requests"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-18T18:01:58.165Z",
+      "summary": "Order placed successfully",
+      "error": false,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd05"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "inventory",
+      "timestamp": "2026-12-18T18:01:58.617Z",
+      "summary": "Reservation rejected for out of stock item",
+      "error": true
+    }
+  ]
+}

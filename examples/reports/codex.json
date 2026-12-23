@@ -1,0 +1,226 @@
+{
+  "incident": {
+    "symptom": "Order submissions are timing out after two seconds. Cart reads still work.",
+    "service": "checkout",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "diagnosis": {
+    "service": "payment",
+    "cause": "The earliest supported failure in the affected call is a timeout acquiring a payment database connection: all 32 pool slots were in use, and acquisition timed out after 2000 ms (L2). The packet does not establish why the pool was exhausted.",
+    "evidence_ids": [
+      "L2",
+      "T5",
+      "L1",
+      "T2",
+      "T1",
+      "M2",
+      "M3",
+      "M4",
+      "T3",
+      "T4",
+      "M5",
+      "L3",
+      "Df2813f21bad0202e"
+    ],
+    "alternatives": [
+      "Slow PostgreSQL queries are not supported by the aggregate SQL p95, which was 14 ms versus a 12 ms baseline; this does not rule out long-held connections or individual slow queries (M4).",
+      "Cart and shipping calls completed in 22 ms and 27 ms respectively, and cart p95 remained near baseline (T3, T4, M5).",
+      "The earlier recommendation cache-warmer error has no demonstrated connection to the affected trace (L3)."
+    ],
+    "next_steps": [
+      "Inspect payment pool occupancy, connection hold times, and acquisition traces around the incident to determine why all slots were in use (L2, M2, M3).",
+      "Reconcile affected orders with the payment processor using existing idempotency keys before retrying charges; the authorization runbook notes that deadline errors can leave charge outcomes unknown (Df2813f21bad0202e)."
+    ],
+    "status": "likely"
+  },
+  "evidence": [
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:02:00.067000Z",
+      "summary": "Timed out acquiring a database connection from the pool after 2000 ms. All 32 slots in use.",
+      "name": "",
+      "unit": "",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "error": true
+    },
+    {
+      "id": "T5",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:01:58.067000Z",
+      "summary": "Charge failed in 2002 ms",
+      "name": "Charge",
+      "unit": "",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "parent_id": "T2",
+      "duration_ms": 2002.0,
+      "error": true
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-18T18:02:00.068000Z",
+      "summary": "Charge returned DEADLINE_EXCEEDED",
+      "name": "",
+      "unit": "",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "error": true
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-18T18:01:58.014000Z",
+      "summary": "PlaceOrder failed in 2056 ms",
+      "name": "PlaceOrder",
+      "unit": "",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "parent_id": "T1",
+      "duration_ms": 2056.0,
+      "error": true
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-18T18:01:58Z",
+      "summary": "POST /orders failed in 2078 ms",
+      "name": "POST /orders",
+      "unit": "",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "duration_ms": 2078.0,
+      "error": true
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "summary": "pool wait p95 rose from 5 to 1998 ms",
+      "name": "pool wait p95",
+      "value": 1998.0,
+      "baseline": 5.0,
+      "unit": "ms",
+      "error": false
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "summary": "pending connections rose from 1 to 73 requests",
+      "name": "pending connections",
+      "value": 73.0,
+      "baseline": 1.0,
+      "unit": "requests",
+      "error": false
+    },
+    {
+      "id": "M4",
+      "kind": "metric",
+      "service": "postgres",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "summary": "SQL p95 rose from 12 to 14 ms",
+      "name": "SQL p95",
+      "value": 14.0,
+      "baseline": 12.0,
+      "unit": "ms",
+      "error": false
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:01:58.016000Z",
+      "summary": "GetCart completed in 22 ms",
+      "name": "GetCart",
+      "unit": "",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "parent_id": "T2",
+      "duration_ms": 22.0,
+      "error": false
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-18T18:01:58.039000Z",
+      "summary": "GetQuote completed in 27 ms",
+      "name": "GetQuote",
+      "unit": "",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "parent_id": "T2",
+      "duration_ms": 27.0,
+      "error": false
+    },
+    {
+      "id": "M5",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "summary": "p95 latency rose from 20 to 21 ms",
+      "name": "p95 latency",
+      "value": 21.0,
+      "baseline": 20.0,
+      "unit": "ms",
+      "error": false
+    },
+    {
+      "id": "L3",
+      "kind": "log",
+      "service": "recommendation",
+      "timestamp": "2026-12-18T18:01:34Z",
+      "summary": "Cache warmer failed on one replica",
+      "name": "",
+      "unit": "",
+      "error": true
+    },
+    {
+      "id": "Df2813f21bad0202e",
+      "service": "payment",
+      "source": "payment/authorization.md",
+      "text": "Payment authorization latency / Unknown charge outcome\nAn HTTP 504 or gRPC DEADLINE_EXCEEDED can arrive after the processor accepted the payment. Reconcile the order against the processor's status using the existing idempotency key. Ask the payments owner to pause automatic resubmissions if duplicates appear. Track pending authorizations and duplicate charges through recovery. Keep card details and full payment payloads out of incident reports.",
+      "score": 4.551196161694719
+    }
+  ],
+  "stats": {
+    "run_id": "27630dd80c0d4476b5939e3efb134ec8",
+    "provider": "codex",
+    "mode": "fixed",
+    "model": null,
+    "retrieval": "local",
+    "variant": "bm25",
+    "duration_ms": 8847.58,
+    "calls": [
+      {
+        "tool": "query_metrics",
+        "ms": 0.058,
+        "returned": 5
+      },
+      {
+        "tool": "search_traces",
+        "ms": 0.021,
+        "returned": 5
+      },
+      {
+        "tool": "search_logs",
+        "ms": 0.011,
+        "returned": 4
+      },
+      {
+        "tool": "search_knowledge",
+        "ms": 0.468,
+        "returned": 3
+      }
+    ],
+    "input_tokens": 17917,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 304,
+    "reasoning_output_tokens": 0
+  }
+}

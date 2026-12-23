@@ -1,0 +1,33 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "Requests for order history failed. Trace export is incomplete.",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd06",
+      "timestamp": "2026-12-18T18:01:58.000Z",
+      "name": "GET /orders",
+      "duration_ms": 1102,
+      "error": true,
+      "summary": "GET /orders failed in 1102 ms"
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "checkout",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd06",
+      "timestamp": "2026-12-18T18:01:58.013Z",
+      "parent_id": "T1",
+      "name": "GetOrder",
+      "duration_ms": 1080,
+      "error": true,
+      "summary": "GetOrder failed in 1080 ms"
+    }
+  ]
+}

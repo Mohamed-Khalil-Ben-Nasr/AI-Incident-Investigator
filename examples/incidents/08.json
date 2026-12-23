@@ -1,0 +1,96 @@
+{
+  "incident": {
+    "service": "cart",
+    "symptom": "Customers cannot add items to their carts.",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd08",
+      "timestamp": "2026-12-18T18:01:58.000Z",
+      "name": "POST /cart",
+      "duration_ms": 242,
+      "error": true,
+      "summary": "POST /cart failed in 242 ms"
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "cart",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd08",
+      "timestamp": "2026-12-18T18:01:58.005Z",
+      "parent_id": "T1",
+      "name": "AddItem",
+      "duration_ms": 220,
+      "error": true,
+      "summary": "AddItem failed in 220 ms"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "redis",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd08",
+      "timestamp": "2026-12-18T18:01:58.014Z",
+      "parent_id": "T2",
+      "name": "SET",
+      "duration_ms": 195,
+      "error": true,
+      "summary": "SET failed in 195 ms"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "rejected writes",
+      "baseline": 0,
+      "value": 205,
+      "unit": "requests",
+      "summary": "rejected writes rose from 0 to 205 requests"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "memory used",
+      "baseline": 503,
+      "value": 1024,
+      "unit": "MiB",
+      "summary": "memory used rose from 503 to 1024 MiB"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "error rate",
+      "baseline": 0.1,
+      "value": 21,
+      "unit": "%",
+      "summary": "error rate rose from 0.1 to 21 %"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "redis",
+      "timestamp": "2026-12-18T18:01:58.208Z",
+      "summary": "OOM command not allowed when used memory exceeds maxmemory. Write rejected.",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd08"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:01:58.223Z",
+      "summary": "Failed to store item in Redis",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd08"
+    }
+  ]
+}

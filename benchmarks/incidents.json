@@ -1,0 +1,101 @@
+[
+  {
+    "file": "01.json",
+    "status": "likely",
+    "service": "payment",
+    "keywords": [
+      "pool",
+      "connection",
+      "acquir"
+    ],
+    "signals": [
+      "T5",
+      "M2",
+      "M3",
+      "L2"
+    ]
+  },
+  {
+    "file": "02.json",
+    "status": "likely",
+    "service": "cart",
+    "keywords": [
+      "memory",
+      "oom",
+      "working set"
+    ],
+    "signals": [
+      "L1",
+      "M1",
+      "M4"
+    ]
+  },
+  {
+    "file": "03.json",
+    "status": "likely",
+    "service": "shipping",
+    "keywords": [
+      "carrier",
+      "timeout",
+      "rate api",
+      "fallback"
+    ],
+    "signals": [
+      "M1",
+      "L1",
+      "T3"
+    ]
+  },
+  {
+    "file": "04.json",
+    "status": "likely",
+    "service": "product-catalog",
+    "keywords": [
+      "decod",
+      "json",
+      "attribute",
+      "exception"
+    ],
+    "signals": [
+      "L2",
+      "T3",
+      "M2"
+    ]
+  },
+  {
+    "file": "05.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": []
+  },
+  {
+    "file": "06.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": []
+  },
+  {
+    "file": "07.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": []
+  },
+  {
+    "file": "08.json",
+    "status": "likely",
+    "service": "redis",
+    "keywords": [
+      "memory",
+      "oom",
+      "reject"
+    ],
+    "signals": [
+      "L1",
+      "T3",
+      "M1"
+    ]
+  }
+]

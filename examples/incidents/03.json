@@ -1,0 +1,115 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Customers wait several seconds for delivery estimates.",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd03",
+      "timestamp": "2026-12-18T18:01:58.000Z",
+      "name": "EstimateOrder",
+      "duration_ms": 4574,
+      "error": false,
+      "summary": "EstimateOrder completed in 4574 ms"
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "cart",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd03",
+      "timestamp": "2026-12-18T18:01:58.002Z",
+      "parent_id": "T1",
+      "name": "GetCart",
+      "duration_ms": 16,
+      "error": false,
+      "summary": "GetCart completed in 16 ms"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "shipping",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd03",
+      "timestamp": "2026-12-18T18:01:58.019Z",
+      "parent_id": "T1",
+      "name": "GetQuote",
+      "duration_ms": 4550,
+      "error": false,
+      "summary": "GetQuote completed in 4550 ms"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "quote p95",
+      "baseline": 124,
+      "value": 4620,
+      "unit": "ms",
+      "summary": "quote p95 rose from 124 to 4620 ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "read p95",
+      "baseline": 18,
+      "value": 19,
+      "unit": "ms",
+      "summary": "read p95 rose from 18 to 19 ms"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "estimate p95",
+      "baseline": 162,
+      "value": 4720,
+      "unit": "ms",
+      "summary": "estimate p95 rose from 162 to 4720 ms"
+    },
+    {
+      "id": "M4",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "failed charges",
+      "baseline": 0,
+      "value": 42,
+      "unit": "requests",
+      "summary": "failed charges rose from 0 to 42 requests"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "shipping",
+      "timestamp": "2026-12-18T18:02:02.519Z",
+      "summary": "Carrier rate API read timeout after 4500 ms. Serving fallback quote.",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd03"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:01:53.809Z",
+      "summary": "Charge rejected by processor",
+      "error": true
+    },
+    {
+      "id": "L3",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-18T18:02:02.573Z",
+      "summary": "Estimate delivered",
+      "error": false,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd03"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+[
+  {
+    "query": "Many orders wait for a database handle but SQL itself stays fast",
+    "sources": [
+      "checkout/pool.md"
+    ]
+  },
+  {
+    "query": "Where do I look when PlaceOrder emits CANCELLED across multiple children?",
+    "sources": [
+      "checkout/deadlines.md"
+    ]
+  },
+  {
+    "query": "Orders have a payment timeout and we cannot tell whether a customer was debited",
+    "sources": [
+      "payment/authorization.md"
+    ]
+  },
+  {
+    "query": "Which side returned too many requests during a burst of credit card authorizations?",
+    "sources": [
+      "payment/errors.md"
+    ]
+  },
+  {
+    "query": "A failed transaction leaves payment workers waiting for connections indefinitely",
+    "sources": [
+      "payment/pool.md"
+    ]
+  },
+  {
+    "query": "GetCart reports no items after a write to Redis",
+    "sources": [
+      "cart/cache.md"
+    ]
+  },
+  {
+    "query": "Cart replicas repeatedly restart near their container limit",
+    "sources": [
+      "cart/memory.md"
+    ]
+  },
+  {
+    "query": "After purchase the shopping basket still contains all products",
+    "sources": [
+      "cart/rpc.md"
+    ]
+  },
+  {
+    "query": "Search slows down every time a new product feed arrives",
+    "sources": [
+      "product-catalog/memory.md"
+    ]
+  },
+  {
+    "query": "Some items consistently return INTERNAL while the rest of GetProduct succeeds",
+    "sources": [
+      "product-catalog/rpc.md"
+    ]
+  },
+  {
+    "query": "Users in one region stall while calculating delivery costs",
+    "sources": [
+      "shipping/quotes.md"
+    ]
+  },
+  {
+    "query": "Which records explain failed attempts to reserve the same SKU concurrently?",
+    "sources": [
+      "inventory/reservations.md"
+    ]
+  },
+  {
+    "query": "What should I inspect when HTTP 503 appears before a request reaches checkout?",
+    "sources": [
+      "frontend/gateway.md"
+    ]
+  },
+  {
+    "query": "Database reports SQLSTATE 53300 after we increased replica counts",
+    "sources": [
+      "postgres/sessions.md"
+    ]
+  },
+  {
+    "query": "Redis rejects writes with OOM but evicted_keys is flat",
+    "sources": [
+      "redis/memory.md"
+    ]
+  },
+  {
+    "query": "Suggestions get slower as more unique users visit the store",
+    "sources": [
+      "recommendation/cache.md"
+    ]
+  },
+  {
+    "query": "A 504 at the gateway coincides with repeated PlaceOrder attempts",
+    "sources": [
+      "frontend/gateway.md",
+      "checkout/deadlines.md"
+    ]
+  },
+  {
+    "query": "Slow inventory reservations coincide with Postgres blocked queries",
+    "sources": [
+      "inventory/reservations.md",
+      "postgres/sessions.md"
+    ]
+  },
+  {
+    "query": "Cart reads fail when Redis reaches maxmemory",
+    "sources": [
+      "cart/cache.md",
+      "redis/memory.md"
+    ]
+  },
+  {
+    "query": "Could an external provider be causing our Charge latency?",
+    "sources": [
+      "payment/authorization.md"
+    ]
+  }
+]

@@ -1,0 +1,925 @@
+{
+  "cases": 8,
+  "failed_runs": 0,
+  "service_and_status_matches": 8,
+  "fault_cases": 5,
+  "keyword_hits": 5,
+  "signal_hits": 5,
+  "median_ms": 3.21,
+  "tool_calls": 37,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "results": [
+    {
+      "file": "01.json",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true,
+      "report": {
+        "incident": {
+          "symptom": "Order submissions are timing out after two seconds. Cart reads still work.",
+          "service": "checkout",
+          "start": "2026-12-18T18:00:00Z",
+          "end": "2026-12-18T18:05:00Z"
+        },
+        "diagnosis": {
+          "service": "payment",
+          "cause": "Charge failed in 2002 ms. Timed out acquiring a database connection from the pool after 2000 ms. All 32 slots in use. pool wait p95 rose from 5 to 1998 ms. pending connections rose from 1 to 73 requests.",
+          "evidence_ids": [
+            "T2",
+            "T5",
+            "L2",
+            "M2",
+            "M3",
+            "Dd29b2c9475e60f5d"
+          ],
+          "alternatives": [
+            "An unobserved dependency or upstream input could explain the payment failure."
+          ],
+          "next_steps": [
+            "Compare failed and successful payment requests by revision and replica.",
+            "Review Payment database pool exhaustion / Waiters and checkout timeouts."
+          ],
+          "status": "likely"
+        },
+        "evidence": [
+          {
+            "id": "T2",
+            "kind": "span",
+            "service": "checkout",
+            "timestamp": "2026-12-18T18:01:58.014000Z",
+            "summary": "PlaceOrder failed in 2056 ms",
+            "name": "PlaceOrder",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+            "parent_id": "T1",
+            "duration_ms": 2056.0,
+            "error": true
+          },
+          {
+            "id": "T5",
+            "kind": "span",
+            "service": "payment",
+            "timestamp": "2026-12-18T18:01:58.067000Z",
+            "summary": "Charge failed in 2002 ms",
+            "name": "Charge",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+            "parent_id": "T2",
+            "duration_ms": 2002.0,
+            "error": true
+          },
+          {
+            "id": "L2",
+            "kind": "log",
+            "service": "payment",
+            "timestamp": "2026-12-18T18:02:00.067000Z",
+            "summary": "Timed out acquiring a database connection from the pool after 2000 ms. All 32 slots in use.",
+            "name": "",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+            "error": true
+          },
+          {
+            "id": "M2",
+            "kind": "metric",
+            "service": "payment",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "pool wait p95 rose from 5 to 1998 ms",
+            "name": "pool wait p95",
+            "value": 1998.0,
+            "baseline": 5.0,
+            "unit": "ms",
+            "error": false
+          },
+          {
+            "id": "M3",
+            "kind": "metric",
+            "service": "payment",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "pending connections rose from 1 to 73 requests",
+            "name": "pending connections",
+            "value": 73.0,
+            "baseline": 1.0,
+            "unit": "requests",
+            "error": false
+          },
+          {
+            "id": "Dd29b2c9475e60f5d",
+            "service": "payment",
+            "source": "payment/pool.md",
+            "text": "Payment database pool exhaustion / Waiters and checkout timeouts\nInspect database connection pool saturation, active sessions, pending requests and acquire timeouts for payment workers. A slow ledger write can hold connections until every borrower queues. Compare acquisition wait with SQL execution time and lock waits. Trace whether the payment transaction reached Postgres. Healthy database activity alongside stuck borrowers warrants checking for a leak in payment code.",
+            "score": 14.639891072024389
+          }
+        ],
+        "stats": {
+          "run_id": "df598ed5ddde40529a621460cf05d99c",
+          "provider": "local",
+          "mode": "rules",
+          "model": null,
+          "retrieval": "local",
+          "variant": "bm25",
+          "duration_ms": 4.61,
+          "calls": [
+            {
+              "tool": "query_metrics",
+              "ms": 0.018,
+              "returned": 5
+            },
+            {
+              "tool": "search_logs",
+              "ms": 0.011,
+              "returned": 4
+            },
+            {
+              "tool": "search_traces",
+              "ms": 0.008,
+              "returned": 1
+            },
+            {
+              "tool": "get_trace",
+              "ms": 0.014,
+              "returned": 5
+            },
+            {
+              "tool": "search_knowledge",
+              "ms": 0.364,
+              "returned": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "02.json",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true,
+      "report": {
+        "incident": {
+          "symptom": "Cart views intermittently return HTTP 503.",
+          "service": "frontend",
+          "start": "2026-12-18T18:00:00Z",
+          "end": "2026-12-18T18:05:00Z"
+        },
+        "diagnosis": {
+          "service": "cart",
+          "cause": "GetCart failed in 141 ms. Worker terminated. OOMKilled at container memory limit of 512 MiB. container working set rose from 184 to 511 MiB. container restarts rose from 0 to 6 restarts.",
+          "evidence_ids": [
+            "T1",
+            "T2",
+            "L1",
+            "M1",
+            "M4",
+            "D7a82966bc9c5c3e1"
+          ],
+          "alternatives": [
+            "An unobserved dependency or upstream input could explain the cart failure."
+          ],
+          "next_steps": [
+            "Compare failed and successful cart requests by revision and replica.",
+            "Review Cart process memory pressure / OOMKilled workers."
+          ],
+          "status": "likely"
+        },
+        "evidence": [
+          {
+            "id": "T1",
+            "kind": "span",
+            "service": "frontend",
+            "timestamp": "2026-12-18T18:01:58Z",
+            "summary": "GET /cart failed in 152 ms",
+            "name": "GET /cart",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd02",
+            "duration_ms": 152.0,
+            "error": true
+          },
+          {
+            "id": "T2",
+            "kind": "span",
+            "service": "cart",
+            "timestamp": "2026-12-18T18:01:58.005000Z",
+            "summary": "GetCart failed in 141 ms",
+            "name": "GetCart",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd02",
+            "parent_id": "T1",
+            "duration_ms": 141.0,
+            "error": true
+          },
+          {
+            "id": "L1",
+            "kind": "log",
+            "service": "cart",
+            "timestamp": "2026-12-18T18:01:58.143000Z",
+            "summary": "Worker terminated. OOMKilled at container memory limit of 512 MiB.",
+            "name": "",
+            "unit": "",
+            "error": true
+          },
+          {
+            "id": "M1",
+            "kind": "metric",
+            "service": "cart",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "container working set rose from 184 to 511 MiB",
+            "name": "container working set",
+            "value": 511.0,
+            "baseline": 184.0,
+            "unit": "MiB",
+            "error": false
+          },
+          {
+            "id": "M4",
+            "kind": "metric",
+            "service": "cart",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "container restarts rose from 0 to 6 restarts",
+            "name": "container restarts",
+            "value": 6.0,
+            "baseline": 0.0,
+            "unit": "restarts",
+            "error": false
+          },
+          {
+            "id": "D7a82966bc9c5c3e1",
+            "service": "cart",
+            "source": "cart/memory.md",
+            "text": "Cart process memory pressure / OOMKilled workers\nCompare working set bytes with the container limit on each cart worker. Check memory growth, garbage collection pauses, container restart count and the last termination reason. A sawtooth graph alone can be normal garbage collection. A rising baseline followed by OOMKilled and a reset supports container memory exhaustion. Check Redis memory separately.",
+            "score": 31.117185274454307
+          }
+        ],
+        "stats": {
+          "run_id": "2370b839db2e49afa66116e1cacff521",
+          "provider": "local",
+          "mode": "rules",
+          "model": null,
+          "retrieval": "local",
+          "variant": "bm25",
+          "duration_ms": 3.44,
+          "calls": [
+            {
+              "tool": "query_metrics",
+              "ms": 0.007,
+              "returned": 4
+            },
+            {
+              "tool": "search_logs",
+              "ms": 0.007,
+              "returned": 3
+            },
+            {
+              "tool": "search_traces",
+              "ms": 0.011,
+              "returned": 1
+            },
+            {
+              "tool": "get_trace",
+              "ms": 0.011,
+              "returned": 3
+            },
+            {
+              "tool": "search_knowledge",
+              "ms": 0.31,
+              "returned": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "03.json",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true,
+      "report": {
+        "incident": {
+          "symptom": "Customers wait several seconds for delivery estimates.",
+          "service": "checkout",
+          "start": "2026-12-18T18:00:00Z",
+          "end": "2026-12-18T18:05:00Z"
+        },
+        "diagnosis": {
+          "service": "shipping",
+          "cause": "GetQuote completed in 4550 ms. Carrier rate API read timeout after 4500 ms. Serving fallback quote. quote p95 rose from 124 to 4620 ms.",
+          "evidence_ids": [
+            "T1",
+            "T3",
+            "L1",
+            "M1",
+            "D9a8bc29e2420337f"
+          ],
+          "alternatives": [
+            "A dependency outside the captured trace may be delaying shipping."
+          ],
+          "next_steps": [
+            "Compare failed and successful shipping requests by revision and replica.",
+            "Review Shipping quote dependency latency / Carrier request timeout."
+          ],
+          "status": "likely"
+        },
+        "evidence": [
+          {
+            "id": "T1",
+            "kind": "span",
+            "service": "checkout",
+            "timestamp": "2026-12-18T18:01:58Z",
+            "summary": "EstimateOrder completed in 4574 ms",
+            "name": "EstimateOrder",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd03",
+            "duration_ms": 4574.0,
+            "error": false
+          },
+          {
+            "id": "T3",
+            "kind": "span",
+            "service": "shipping",
+            "timestamp": "2026-12-18T18:01:58.019000Z",
+            "summary": "GetQuote completed in 4550 ms",
+            "name": "GetQuote",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd03",
+            "parent_id": "T1",
+            "duration_ms": 4550.0,
+            "error": false
+          },
+          {
+            "id": "L1",
+            "kind": "log",
+            "service": "shipping",
+            "timestamp": "2026-12-18T18:02:02.519000Z",
+            "summary": "Carrier rate API read timeout after 4500 ms. Serving fallback quote.",
+            "name": "",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd03",
+            "error": true
+          },
+          {
+            "id": "M1",
+            "kind": "metric",
+            "service": "shipping",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "quote p95 rose from 124 to 4620 ms",
+            "name": "quote p95",
+            "value": 4620.0,
+            "baseline": 124.0,
+            "unit": "ms",
+            "error": false
+          },
+          {
+            "id": "D9a8bc29e2420337f",
+            "service": "shipping",
+            "source": "shipping/quotes.md",
+            "text": "Shipping quote dependency latency / Carrier request timeout\nInspect GetQuote traces for time spent waiting on the carrier rate API. Compare shipping p95, HTTP client timeout counts and carrier latency by region and delivery method. Identify whether requests pile up before dispatch or wait for a response. A normal local handler and a slow carrier child span point to the network or the provider.",
+            "score": 18.993078928245517
+          }
+        ],
+        "stats": {
+          "run_id": "d23ae8265ba848edbc236d939b0e9e2a",
+          "provider": "local",
+          "mode": "rules",
+          "model": null,
+          "retrieval": "local",
+          "variant": "bm25",
+          "duration_ms": 3.67,
+          "calls": [
+            {
+              "tool": "query_metrics",
+              "ms": 0.013,
+              "returned": 4
+            },
+            {
+              "tool": "search_logs",
+              "ms": 0.009,
+              "returned": 3
+            },
+            {
+              "tool": "search_traces",
+              "ms": 0.006,
+              "returned": 1
+            },
+            {
+              "tool": "get_trace",
+              "ms": 0.018,
+              "returned": 3
+            },
+            {
+              "tool": "search_knowledge",
+              "ms": 0.305,
+              "returned": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "04.json",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true,
+      "report": {
+        "incident": {
+          "symptom": "Product detail requests have started returning 500s.",
+          "service": "frontend",
+          "start": "2026-12-18T18:00:00Z",
+          "end": "2026-12-18T18:05:00Z"
+        },
+        "diagnosis": {
+          "service": "product-catalog",
+          "cause": "GetProduct failed in 81 ms. GetProduct handler exception while decoding product attributes. Invalid JSON. gRPC INTERNAL error rate rose from 0.2 to 31 %.",
+          "evidence_ids": [
+            "T1",
+            "T3",
+            "L2",
+            "M2",
+            "Dfc73c25f02e455c0"
+          ],
+          "alternatives": [
+            "An unobserved dependency or upstream input could explain the product-catalog failure."
+          ],
+          "next_steps": [
+            "Compare failed and successful product-catalog requests by revision and replica.",
+            "Review Product catalog gRPC failures / GetProduct and ListProducts errors."
+          ],
+          "status": "likely"
+        },
+        "evidence": [
+          {
+            "id": "T1",
+            "kind": "span",
+            "service": "frontend",
+            "timestamp": "2026-12-18T18:01:58Z",
+            "summary": "GET /products/{id} failed in 131 ms",
+            "name": "GET /products/{id}",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd04",
+            "duration_ms": 131.0,
+            "error": true
+          },
+          {
+            "id": "T3",
+            "kind": "span",
+            "service": "product-catalog",
+            "timestamp": "2026-12-18T18:01:58.048000Z",
+            "summary": "GetProduct failed in 81 ms",
+            "name": "GetProduct",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd04",
+            "parent_id": "T1",
+            "duration_ms": 81.0,
+            "error": true
+          },
+          {
+            "id": "L2",
+            "kind": "log",
+            "service": "product-catalog",
+            "timestamp": "2026-12-18T18:01:58.127000Z",
+            "summary": "GetProduct handler exception while decoding product attributes. Invalid JSON.",
+            "name": "",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd04",
+            "error": true
+          },
+          {
+            "id": "M2",
+            "kind": "metric",
+            "service": "product-catalog",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "gRPC INTERNAL error rate rose from 0.2 to 31 %",
+            "name": "gRPC INTERNAL error rate",
+            "value": 31.0,
+            "baseline": 0.2,
+            "unit": "%",
+            "error": false
+          },
+          {
+            "id": "Dfc73c25f02e455c0",
+            "service": "product-catalog",
+            "source": "product-catalog/rpc.md",
+            "text": "Product catalog gRPC failures / GetProduct and ListProducts errors\nGroup gRPC status codes by product identifier, method and server revision. A single SKU returning INTERNAL with a matching handler exception warrants checking that product's data. NOT_FOUND may reflect an expired listing. Test the hypothesis against a successful request for a different product on the same replica. Avoid equating missing data with downtime.",
+            "score": 15.421371967120676
+          }
+        ],
+        "stats": {
+          "run_id": "95885e2dad544ca0b831147f1d7cd7ea",
+          "provider": "local",
+          "mode": "rules",
+          "model": null,
+          "retrieval": "local",
+          "variant": "bm25",
+          "duration_ms": 3.16,
+          "calls": [
+            {
+              "tool": "query_metrics",
+              "ms": 0.008,
+              "returned": 3
+            },
+            {
+              "tool": "search_logs",
+              "ms": 0.007,
+              "returned": 2
+            },
+            {
+              "tool": "search_traces",
+              "ms": 0.006,
+              "returned": 1
+            },
+            {
+              "tool": "get_trace",
+              "ms": 0.012,
+              "returned": 4
+            },
+            {
+              "tool": "search_knowledge",
+              "ms": 0.254,
+              "returned": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "05.json",
+      "matched": true,
+      "report": {
+        "incident": {
+          "symptom": "Monitor reported a possible increase in checkout latency.",
+          "service": "checkout",
+          "start": "2026-12-18T18:00:00Z",
+          "end": "2026-12-18T18:05:00Z"
+        },
+        "diagnosis": {
+          "service": null,
+          "cause": "No request in the sample has a failure or delay with enough corroborating evidence.",
+          "evidence_ids": [
+            "T1",
+            "M1"
+          ],
+          "alternatives": [],
+          "next_steps": [
+            "Collect more failed and successful traces in the same window.",
+            "Compare logs and latency by service and revision."
+          ],
+          "status": "inconclusive"
+        },
+        "evidence": [
+          {
+            "id": "T1",
+            "kind": "span",
+            "service": "checkout",
+            "timestamp": "2026-12-18T18:01:58Z",
+            "summary": "PlaceOrder completed in 168 ms",
+            "name": "PlaceOrder",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd05",
+            "duration_ms": 168.0,
+            "error": false
+          },
+          {
+            "id": "M1",
+            "kind": "metric",
+            "service": "checkout",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "p95 latency rose from 171 to 175 ms",
+            "name": "p95 latency",
+            "value": 175.0,
+            "baseline": 171.0,
+            "unit": "ms",
+            "error": false
+          }
+        ],
+        "stats": {
+          "run_id": "27b1ba1e73234269a53d73806def9a22",
+          "provider": "local",
+          "mode": "rules",
+          "model": null,
+          "retrieval": "local",
+          "variant": "bm25",
+          "duration_ms": 2.46,
+          "calls": [
+            {
+              "tool": "query_metrics",
+              "ms": 0.006,
+              "returned": 3
+            },
+            {
+              "tool": "search_logs",
+              "ms": 0.009,
+              "returned": 2
+            },
+            {
+              "tool": "search_traces",
+              "ms": 0.007,
+              "returned": 1
+            },
+            {
+              "tool": "get_trace",
+              "ms": 0.011,
+              "returned": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "06.json",
+      "matched": true,
+      "report": {
+        "incident": {
+          "symptom": "Requests for order history failed. Trace export is incomplete.",
+          "service": "frontend",
+          "start": "2026-12-18T18:00:00Z",
+          "end": "2026-12-18T18:05:00Z"
+        },
+        "diagnosis": {
+          "service": null,
+          "cause": "No request in the sample has a failure or delay with enough corroborating evidence.",
+          "evidence_ids": [
+            "T1"
+          ],
+          "alternatives": [],
+          "next_steps": [
+            "Collect more failed and successful traces in the same window.",
+            "Compare logs and latency by service and revision."
+          ],
+          "status": "inconclusive"
+        },
+        "evidence": [
+          {
+            "id": "T1",
+            "kind": "span",
+            "service": "frontend",
+            "timestamp": "2026-12-18T18:01:58Z",
+            "summary": "GET /orders failed in 1102 ms",
+            "name": "GET /orders",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd06",
+            "duration_ms": 1102.0,
+            "error": true
+          }
+        ],
+        "stats": {
+          "run_id": "15a7e67c818d4cea8476c28fb3d10261",
+          "provider": "local",
+          "mode": "rules",
+          "model": null,
+          "retrieval": "local",
+          "variant": "bm25",
+          "duration_ms": 2.45,
+          "calls": [
+            {
+              "tool": "query_metrics",
+              "ms": 0.006,
+              "returned": 0
+            },
+            {
+              "tool": "search_logs",
+              "ms": 0.006,
+              "returned": 0
+            },
+            {
+              "tool": "search_traces",
+              "ms": 0.005,
+              "returned": 1
+            },
+            {
+              "tool": "get_trace",
+              "ms": 0.007,
+              "returned": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "07.json",
+      "matched": true,
+      "report": {
+        "incident": {
+          "symptom": "Checkout reports failures during the inventory and shipping checks.",
+          "service": "checkout",
+          "start": "2026-12-18T18:00:00Z",
+          "end": "2026-12-18T18:05:00Z"
+        },
+        "diagnosis": {
+          "service": null,
+          "cause": "Multiple dependencies failed. The sample cannot separate their effects.",
+          "evidence_ids": [
+            "T2",
+            "T3"
+          ],
+          "alternatives": [
+            "inventory",
+            "shipping"
+          ],
+          "next_steps": [
+            "Collect more failed and successful traces in the same window.",
+            "Compare logs and latency by service and revision."
+          ],
+          "status": "inconclusive"
+        },
+        "evidence": [
+          {
+            "id": "T2",
+            "kind": "span",
+            "service": "inventory",
+            "timestamp": "2026-12-18T18:01:58.005000Z",
+            "summary": "Reserve failed in 900 ms",
+            "name": "Reserve",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd07",
+            "parent_id": "T1",
+            "duration_ms": 900.0,
+            "error": true
+          },
+          {
+            "id": "T3",
+            "kind": "span",
+            "service": "shipping",
+            "timestamp": "2026-12-18T18:01:58.007000Z",
+            "summary": "GetQuote failed in 1100 ms",
+            "name": "GetQuote",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd07",
+            "parent_id": "T1",
+            "duration_ms": 1100.0,
+            "error": true
+          }
+        ],
+        "stats": {
+          "run_id": "53a46699a01a43ee8a103ce3db8bc265",
+          "provider": "local",
+          "mode": "rules",
+          "model": null,
+          "retrieval": "local",
+          "variant": "bm25",
+          "duration_ms": 2.37,
+          "calls": [
+            {
+              "tool": "query_metrics",
+              "ms": 0.006,
+              "returned": 2
+            },
+            {
+              "tool": "search_logs",
+              "ms": 0.006,
+              "returned": 2
+            },
+            {
+              "tool": "search_traces",
+              "ms": 0.005,
+              "returned": 1
+            },
+            {
+              "tool": "get_trace",
+              "ms": 0.011,
+              "returned": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "08.json",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true,
+      "report": {
+        "incident": {
+          "symptom": "Customers cannot add items to their carts.",
+          "service": "cart",
+          "start": "2026-12-18T18:00:00Z",
+          "end": "2026-12-18T18:05:00Z"
+        },
+        "diagnosis": {
+          "service": "redis",
+          "cause": "SET failed in 195 ms. OOM command not allowed when used memory exceeds maxmemory. Write rejected. rejected writes rose from 0 to 205 requests. memory used rose from 503 to 1024 MiB.",
+          "evidence_ids": [
+            "T2",
+            "T3",
+            "L1",
+            "M1",
+            "M2",
+            "D2619955508880ac6"
+          ],
+          "alternatives": [
+            "An unobserved dependency or upstream input could explain the redis failure."
+          ],
+          "next_steps": [
+            "Compare failed and successful redis requests by revision and replica.",
+            "Review Redis memory saturation / Eviction or rejected writes."
+          ],
+          "status": "likely"
+        },
+        "evidence": [
+          {
+            "id": "T2",
+            "kind": "span",
+            "service": "cart",
+            "timestamp": "2026-12-18T18:01:58.005000Z",
+            "summary": "AddItem failed in 220 ms",
+            "name": "AddItem",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd08",
+            "parent_id": "T1",
+            "duration_ms": 220.0,
+            "error": true
+          },
+          {
+            "id": "T3",
+            "kind": "span",
+            "service": "redis",
+            "timestamp": "2026-12-18T18:01:58.014000Z",
+            "summary": "SET failed in 195 ms",
+            "name": "SET",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd08",
+            "parent_id": "T2",
+            "duration_ms": 195.0,
+            "error": true
+          },
+          {
+            "id": "L1",
+            "kind": "log",
+            "service": "redis",
+            "timestamp": "2026-12-18T18:01:58.208000Z",
+            "summary": "OOM command not allowed when used memory exceeds maxmemory. Write rejected.",
+            "name": "",
+            "unit": "",
+            "trace_id": "af11391d0dd17bc098f901aa7df3dd08",
+            "error": true
+          },
+          {
+            "id": "M1",
+            "kind": "metric",
+            "service": "redis",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "rejected writes rose from 0 to 205 requests",
+            "name": "rejected writes",
+            "value": 205.0,
+            "baseline": 0.0,
+            "unit": "requests",
+            "error": false
+          },
+          {
+            "id": "M2",
+            "kind": "metric",
+            "service": "redis",
+            "timestamp": "2026-12-18T18:05:00Z",
+            "summary": "memory used rose from 503 to 1024 MiB",
+            "name": "memory used",
+            "value": 1024.0,
+            "baseline": 503.0,
+            "unit": "MiB",
+            "error": false
+          },
+          {
+            "id": "D2619955508880ac6",
+            "service": "redis",
+            "source": "redis/memory.md",
+            "text": "Redis memory saturation / Eviction or rejected writes\nCompare used_memory with maxmemory and inspect the eviction policy. A spike in evicted_keys and cache misses suggests displaced keys. OOM command not allowed with flat eviction counts can indicate rejected writes instead. Check command latency and affected key populations. Correlate the timing with cart read and write failures.",
+            "score": 34.44473653365717
+          }
+        ],
+        "stats": {
+          "run_id": "99f95410ac4c45389f418b68158363f7",
+          "provider": "local",
+          "mode": "rules",
+          "model": null,
+          "retrieval": "local",
+          "variant": "bm25",
+          "duration_ms": 3.26,
+          "calls": [
+            {
+              "tool": "query_metrics",
+              "ms": 0.007,
+              "returned": 3
+            },
+            {
+              "tool": "search_logs",
+              "ms": 0.006,
+              "returned": 2
+            },
+            {
+              "tool": "search_traces",
+              "ms": 0.008,
+              "returned": 1
+            },
+            {
+              "tool": "get_trace",
+              "ms": 0.011,
+              "returned": 3
+            },
+            {
+              "tool": "search_knowledge",
+              "ms": 0.316,
+              "returned": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

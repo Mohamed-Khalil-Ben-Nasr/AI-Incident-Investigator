@@ -1,0 +1,30 @@
+{
+  "mode": "fastembed",
+  "queries": 20,
+  "variants": {
+    "bm25": {
+      "recall_at_3": 1.0,
+      "mrr_at_5": 0.9417,
+      "top_1": 0.9,
+      "median_ms": 0.167
+    },
+    "vector": {
+      "recall_at_3": 0.95,
+      "mrr_at_5": 0.9125,
+      "top_1": 0.85,
+      "median_ms": 3.345
+    },
+    "hybrid": {
+      "recall_at_3": 1.0,
+      "mrr_at_5": 0.95,
+      "top_1": 0.9,
+      "median_ms": 3.198
+    },
+    "reranked": {
+      "recall_at_3": 0.975,
+      "mrr_at_5": 0.925,
+      "top_1": 0.85,
+      "median_ms": 47.566
+    }
+  }
+}

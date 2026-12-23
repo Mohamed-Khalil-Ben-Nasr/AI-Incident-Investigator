@@ -1,0 +1,159 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Order submissions are timing out after two seconds. Cart reads still work.",
+    "start": "2026-12-18T18:00:00Z",
+    "end": "2026-12-18T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "timestamp": "2026-12-18T18:01:58.000Z",
+      "name": "POST /orders",
+      "duration_ms": 2078,
+      "error": true,
+      "summary": "POST /orders failed in 2078 ms"
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "checkout",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "timestamp": "2026-12-18T18:01:58.014Z",
+      "parent_id": "T1",
+      "name": "PlaceOrder",
+      "duration_ms": 2056,
+      "error": true,
+      "summary": "PlaceOrder failed in 2056 ms"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "cart",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "timestamp": "2026-12-18T18:01:58.016Z",
+      "parent_id": "T2",
+      "name": "GetCart",
+      "duration_ms": 22,
+      "error": false,
+      "summary": "GetCart completed in 22 ms"
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "shipping",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "timestamp": "2026-12-18T18:01:58.039Z",
+      "parent_id": "T2",
+      "name": "GetQuote",
+      "duration_ms": 27,
+      "error": false,
+      "summary": "GetQuote completed in 27 ms"
+    },
+    {
+      "id": "T5",
+      "kind": "span",
+      "service": "payment",
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01",
+      "timestamp": "2026-12-18T18:01:58.067Z",
+      "parent_id": "T2",
+      "name": "Charge",
+      "duration_ms": 2002,
+      "error": true,
+      "summary": "Charge failed in 2002 ms"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "p95 latency",
+      "baseline": 148,
+      "value": 2080,
+      "unit": "ms",
+      "summary": "p95 latency rose from 148 to 2080 ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "pool wait p95",
+      "baseline": 5,
+      "value": 1998,
+      "unit": "ms",
+      "summary": "pool wait p95 rose from 5 to 1998 ms"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "pending connections",
+      "baseline": 1,
+      "value": 73,
+      "unit": "requests",
+      "summary": "pending connections rose from 1 to 73 requests"
+    },
+    {
+      "id": "M4",
+      "kind": "metric",
+      "service": "postgres",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "SQL p95",
+      "baseline": 12,
+      "value": 14,
+      "unit": "ms",
+      "summary": "SQL p95 rose from 12 to 14 ms"
+    },
+    {
+      "id": "M5",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:05:00Z",
+      "name": "p95 latency",
+      "baseline": 20,
+      "value": 21,
+      "unit": "ms",
+      "summary": "p95 latency rose from 20 to 21 ms"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-18T18:02:00.068Z",
+      "summary": "Charge returned DEADLINE_EXCEEDED",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-18T18:02:00.067Z",
+      "summary": "Timed out acquiring a database connection from the pool after 2000 ms. All 32 slots in use.",
+      "error": true,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01"
+    },
+    {
+      "id": "L3",
+      "kind": "log",
+      "service": "recommendation",
+      "timestamp": "2026-12-18T18:01:34.000Z",
+      "summary": "Cache warmer failed on one replica",
+      "error": true
+    },
+    {
+      "id": "L4",
+      "kind": "log",
+      "service": "cart",
+      "timestamp": "2026-12-18T18:01:58.037Z",
+      "summary": "Found 2 items",
+      "error": false,
+      "trace_id": "af11391d0dd17bc098f901aa7df3dd01"
+    }
+  ]
+}

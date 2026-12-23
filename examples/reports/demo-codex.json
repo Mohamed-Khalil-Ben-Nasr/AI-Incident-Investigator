@@ -1,0 +1,244 @@
+{
+  "incident": {
+    "symptom": "Some customers report failed orders",
+    "service": "checkout",
+    "start": "2026-12-23T01:28:48Z",
+    "end": "2026-12-23T01:31:35Z"
+  },
+  "diagnosis": {
+    "service": "payment",
+    "cause": "The earliest supported failure in the sampled order is payment's charge operation rejecting a request with “Invalid token,” which propagated to checkout as a failed card charge. Payment's error rate was 1.0, while checkout's was 0.1857 versus a baseline of 0. The packet does not establish why the token was invalid or whether this mechanism explains every failed order.",
+    "evidence_ids": [
+      "T37062446f2576902",
+      "Tc05d024c51a75749",
+      "Te934343fc0552d9f",
+      "Tc46fed5efe6b857c",
+      "L00b2857edd2b585b",
+      "M84d15fd88c0e2061",
+      "Ma3a3fe410de75263",
+      "Tb29d20583427ee55",
+      "T3746a4cede59d17d",
+      "T6c693611e583b49c",
+      "Tbe590bd95765310e",
+      "M50a3d8015686cce1",
+      "Mf39ef4b53aa6cfd0",
+      "Df2813f21bad0202e"
+    ],
+    "alternatives": [
+      "An invalid token supplied upstream or a payment-side token validation or configuration problem could produce the observed rejection; the packet does not distinguish them. [T37062446f2576902, L00b2857edd2b585b]",
+      "Cart, catalog, shipping and quote calls in the sampled trace completed successfully. Catalog and shipping error rates were at or below baseline, making them less supported explanations for this order. [Tb29d20583427ee55, T3746a4cede59d17d, T6c693611e583b49c, Tbe590bd95765310e, M50a3d8015686cce1, Mf39ef4b53aa6cfd0]",
+      "A processor timeout with an unknown charge outcome is discussed in the payment runbook, but the sampled error reports an invalid token rather than a timeout. [Df2813f21bad0202e, Tc05d024c51a75749]"
+    ],
+    "next_steps": [
+      "Inspect additional failed and successful payment traces and token-validation logs to determine the scope and source of invalid tokens, without exposing payment payloads. [L00b2857edd2b585b, Df2813f21bad0202e]",
+      "Compare payment token configuration and recent changes with a known-good period; the packet provides no payment error-rate baseline. [M84d15fd88c0e2061]"
+    ],
+    "status": "likely"
+  },
+  "evidence": [
+    {
+      "id": "T37062446f2576902",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-23T01:31:20.938000Z",
+      "summary": "charge error in 1.1 ms. Payment request failed. Invalid token.",
+      "name": "charge",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "parent_id": "Tc05d024c51a75749",
+      "duration_ms": 1.083625,
+      "error": true
+    },
+    {
+      "id": "Tc05d024c51a75749",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-23T01:31:20.937000Z",
+      "summary": "oteldemo.PaymentService/Charge error in 2.3 ms. Payment request failed. Invalid token.",
+      "name": "oteldemo.PaymentService/Charge",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "parent_id": "Te934343fc0552d9f",
+      "duration_ms": 2.273542,
+      "error": true
+    },
+    {
+      "id": "Te934343fc0552d9f",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-23T01:31:20.934637Z",
+      "summary": "oteldemo.PaymentService/Charge error in 5.6 ms. Payment request failed. Invalid token.",
+      "name": "oteldemo.PaymentService/Charge",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "parent_id": "Tc46fed5efe6b857c",
+      "duration_ms": 5.637583,
+      "error": true
+    },
+    {
+      "id": "Tc46fed5efe6b857c",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-23T01:31:20.917283Z",
+      "summary": "oteldemo.CheckoutService/PlaceOrder error in 23.2 ms. failed to charge card: could not charge the card: rpc error: code = Unknown desc = Payment request failed. Invalid token.",
+      "name": "oteldemo.CheckoutService/PlaceOrder",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "duration_ms": 23.205792,
+      "error": true
+    },
+    {
+      "id": "L00b2857edd2b585b",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-23T01:31:20.939000Z",
+      "summary": "WARN Payment request failed. Invalid token.",
+      "name": "WARN",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "error": false
+    },
+    {
+      "id": "M84d15fd88c0e2061",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-23T01:31:35Z",
+      "summary": "error_rate 1 fraction",
+      "name": "error_rate",
+      "value": 1.0,
+      "unit": "fraction",
+      "error": false
+    },
+    {
+      "id": "Ma3a3fe410de75263",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-23T01:31:35Z",
+      "summary": "error_rate 0.1857 fraction, previously 0",
+      "name": "error_rate",
+      "value": 0.18566973787830396,
+      "baseline": 0.0,
+      "unit": "fraction",
+      "error": false
+    },
+    {
+      "id": "Tb29d20583427ee55",
+      "kind": "span",
+      "service": "cart",
+      "timestamp": "2026-12-23T01:31:20.918457Z",
+      "summary": "POST /oteldemo.CartService/GetCart completed in 0.8 ms.",
+      "name": "POST /oteldemo.CartService/GetCart",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "parent_id": "T6d38693403cb86f8",
+      "duration_ms": 0.8175,
+      "error": false
+    },
+    {
+      "id": "T3746a4cede59d17d",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-23T01:31:20.919697Z",
+      "summary": "oteldemo.ProductCatalogService/GetProduct completed in 1.0 ms.",
+      "name": "oteldemo.ProductCatalogService/GetProduct",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "parent_id": "T5060b60875590347",
+      "duration_ms": 1.025292,
+      "error": false
+    },
+    {
+      "id": "T6c693611e583b49c",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-23T01:31:20.925395Z",
+      "summary": "POST /get-quote completed in 8.4 ms.",
+      "name": "POST /get-quote",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "parent_id": "Tfafce9437b075f9a",
+      "duration_ms": 8.442125,
+      "error": false
+    },
+    {
+      "id": "Tbe590bd95765310e",
+      "kind": "span",
+      "service": "quote",
+      "timestamp": "2026-12-23T01:31:20.929084Z",
+      "summary": "POST /getquote completed in 3.7 ms.",
+      "name": "POST /getquote",
+      "unit": "",
+      "trace_id": "demo-order-09",
+      "parent_id": "T0977267a5bd0fe31",
+      "duration_ms": 3.690125,
+      "error": false
+    },
+    {
+      "id": "M50a3d8015686cce1",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-23T01:31:35Z",
+      "summary": "error_rate 0 fraction, previously 0.001765",
+      "name": "error_rate",
+      "value": 0.0,
+      "baseline": 0.0017645250274964889,
+      "unit": "fraction",
+      "error": false
+    },
+    {
+      "id": "Mf39ef4b53aa6cfd0",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-23T01:31:35Z",
+      "summary": "error_rate 0 fraction, previously 0",
+      "name": "error_rate",
+      "value": 0.0,
+      "baseline": 0.0,
+      "unit": "fraction",
+      "error": false
+    },
+    {
+      "id": "Df2813f21bad0202e",
+      "service": "payment",
+      "source": "payment/authorization.md",
+      "text": "Payment authorization latency / Unknown charge outcome\nAn HTTP 504 or gRPC DEADLINE_EXCEEDED can arrive after the processor accepted the payment. Reconcile the order against the processor's status using the existing idempotency key. Ask the payments owner to pause automatic resubmissions if duplicates appear. Track pending authorizations and duplicate charges through recovery. Keep card details and full payment payloads out of incident reports.",
+      "score": 4.558234865306491
+    }
+  ],
+  "stats": {
+    "run_id": "6e245fc704b2454c8532d00b781740ca",
+    "provider": "codex",
+    "mode": "fixed",
+    "model": null,
+    "retrieval": "local",
+    "variant": "bm25",
+    "duration_ms": 11976.17,
+    "calls": [
+      {
+        "tool": "query_metrics",
+        "ms": 0.026,
+        "returned": 8
+      },
+      {
+        "tool": "search_traces",
+        "ms": 0.018,
+        "returned": 17
+      },
+      {
+        "tool": "search_logs",
+        "ms": 0.013,
+        "returned": 5
+      },
+      {
+        "tool": "search_knowledge",
+        "ms": 0.312,
+        "returned": 3
+      }
+    ],
+    "input_tokens": 19919,
+    "cached_input_tokens": 15104,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 470,
+    "reasoning_output_tokens": 0
+  }
+}
