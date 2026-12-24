@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 from statistics import median
 
+from incident_investigator.agents import GEMINI_MODEL, gemini_interval
 from incident_investigator.agents.roles import INSTRUCTIONS, SPECIALISTS, lead
 from incident_investigator.benchmark import score
 from incident_investigator.engine import run
@@ -65,10 +66,15 @@ async def verify_retrieval(knowledge):
     raise RuntimeError("Pinecone returned no payment runbook. Check indexing before retrying.")
 
 
-async def compare(limit, path=OUTPUT, *, retry_unfinished=False):
-    model = os.getenv("OPENAI_MODEL", "").strip() or DEFAULT_MODEL
-    if not os.getenv("OPENAI_API_KEY", "").strip():
-        raise ValueError("Set OPENAI_API_KEY before running the comparison.")
+async def compare(limit, path=OUTPUT, *, retry_unfinished=False, provider="openai"):
+    if provider not in {"openai", "gemini"}:
+        raise ValueError("Choose openai or gemini.")
+    prefix = provider.upper()
+    model = os.getenv(f"{prefix}_MODEL", "").strip() or (
+        GEMINI_MODEL if provider == "gemini" else DEFAULT_MODEL
+    )
+    if not os.getenv(f"{prefix}_API_KEY", "").strip():
+        raise ValueError(f"Set {prefix}_API_KEY before running the comparison.")
     knowledge = Knowledge(Path("examples/runbooks"), Path(".investigator/pinecone.db"), "pinecone")
     labels = json.loads(Path("benchmarks/incidents.json").read_text())
     if not 1 <= limit <= len(labels):
@@ -94,6 +100,13 @@ async def compare(limit, path=OUTPUT, *, retry_unfinished=False):
         "variant": "hybrid",
         "inputs_sha256": hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest(),
     }
+    if provider == "gemini":
+        # Keep the historical OpenAI checkpoint readable; never mix providers.
+        config.update(
+            provider=provider,
+            request_interval=gemini_interval(),
+            output_protocol="terminal-tool-v2",
+        )
     data = {"config": config, "cases": len(labels), "results": [], "failures": []}
     if path.exists():
         data = json.loads(path.read_text())
@@ -125,6 +138,9 @@ async def compare(limit, path=OUTPUT, *, retry_unfinished=False):
     await verify_retrieval(knowledge)
     for case, mode in schedule[len(rows) : 2 * limit]:
         name = case["file"]
+        if provider == "gemini" and rows:
+            # The per-investigation HTTP pacer starts fresh for each saved arm.
+            await asyncio.sleep(gemini_interval())
         data["in_progress"] = {"file": name, "mode": mode}
         save(path, data)
         print(f"{name} {mode}", flush=True)
@@ -132,7 +148,7 @@ async def compare(limit, path=OUTPUT, *, retry_unfinished=False):
             report = await run(
                 snapshots[name],
                 knowledge,
-                provider="openai",
+                provider=provider,
                 mode=mode,
                 model=model,
                 variant=config["variant"],
@@ -180,10 +196,18 @@ if __name__ == "__main__":
         action="store_true",
         help="Retry an interrupted run that may already have incurred charges",
     )
+    parser.add_argument("--provider", choices=["openai", "gemini"], default="openai")
     args = parser.parse_args()
+    path = (
+        Path(".investigator/agent-comparison-gemini.json") if args.provider == "gemini" else OUTPUT
+    )
     try:
         if not args.status:
-            asyncio.run(compare(args.limit, retry_unfinished=args.retry_unfinished))
-        status()
+            asyncio.run(
+                compare(
+                    args.limit, path, retry_unfinished=args.retry_unfinished, provider=args.provider
+                )
+            )
+        status(path)
     except (ValueError, OSError, RuntimeError) as exc:
         raise SystemExit(str(exc)) from None

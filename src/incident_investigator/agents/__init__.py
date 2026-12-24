@@ -1,10 +1,12 @@
-"""Compare fixed evidence, one OpenAI agent and a team of specialists."""
+"""Compare fixed evidence, one model agent and a team of specialists."""
 
 import asyncio
 import json
+import math
 import os
 import sys
 
+import httpx
 from openai import AsyncOpenAI
 from opentelemetry import trace
 
@@ -15,6 +17,31 @@ from .roles import INSTRUCTIONS, REPORT, SPECIALISTS, Finding, Role, lead
 TIMEOUT_SECONDS = 180
 MAX_OUTPUT_TOKENS = 4096
 TRACER = trace.get_tracer(__name__)
+GEMINI_MODEL = "gemini-3.1-flash-lite"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+
+def gemini_interval() -> float:
+    """Conservative pacing; actual quotas depend on the Google project."""
+    seconds = float(os.getenv("GEMINI_REQUEST_INTERVAL", "15"))
+    if not math.isfinite(seconds) or seconds < 0:
+        raise ValueError("GEMINI_REQUEST_INTERVAL must be a finite nonnegative number.")
+    return seconds
+
+
+def pace_requests(seconds: float):
+    # Specialists share this hook, so parallel roles do not burst model requests.
+    lock = asyncio.Lock()
+    next_request = 0.0
+
+    async def wait(request):
+        nonlocal next_request
+        async with lock:
+            loop = asyncio.get_running_loop()
+            await asyncio.sleep(max(0, next_request - loop.time()))
+            next_request = loop.time() + seconds
+
+    return wait
 
 
 def _usage(stats) -> dict[str, int]:
@@ -26,8 +53,28 @@ def _usage(stats) -> dict[str, int]:
     }
 
 
-async def _fixed(client: AsyncOpenAI, model: str, prompt: str) -> tuple[Diagnosis, dict]:
+async def _fixed(
+    client: AsyncOpenAI, model: str, prompt: str, *, gemini: bool = False
+) -> tuple[Diagnosis, dict]:
     """The baseline sees exactly one evidence packet and cannot request more data."""
+    if gemini:
+        response = await client.chat.completions.parse(
+            model=model,
+            messages=[
+                {"role": "system", "content": INSTRUCTIONS + "\n" + REPORT},
+                {"role": "user", "content": prompt},
+            ],
+            response_format=Diagnosis,
+            max_tokens=MAX_OUTPUT_TOKENS,
+        )
+        choice = response.choices[0]
+        if choice.finish_reason != "stop" or choice.message.parsed is None:
+            raise ValueError("Missing or incomplete diagnosis.")
+        return choice.message.parsed, {
+            "requests": 1,
+            "input_tokens": response.usage.prompt_tokens,
+            "output_tokens": response.usage.completion_tokens,
+        }
     response = await client.responses.parse(
         model=model,
         instructions=INSTRUCTIONS + "\n" + REPORT,
@@ -42,10 +89,26 @@ async def _fixed(client: AsyncOpenAI, model: str, prompt: str) -> tuple[Diagnosi
 
 
 async def _delegate(
-    client: AsyncOpenAI, model: str, role: Role, server_args: list[str], prompt: str
+    client: AsyncOpenAI,
+    model: str,
+    role: Role,
+    server_args: list[str],
+    prompt: str,
+    *,
+    gemini: bool = False,
 ) -> tuple[Diagnosis | Finding, dict]:
-    from agents import Agent, ModelSettings, OpenAIResponsesModel, RunConfig, Runner
+    from agents import (
+        Agent,
+        FunctionTool,
+        ModelSettings,
+        OpenAIChatCompletionsModel,
+        OpenAIResponsesModel,
+        RunConfig,
+        RunHooks,
+        Runner,
+    )
     from agents.mcp import MCPServerStdio, create_static_tool_filter
+    from agents.strict_schema import ensure_strict_json_schema
 
     # Every role gets a separate MCP session. Only the retrieval backend needs
     # extra environment variables. The model API key stays with the parent.
@@ -58,26 +121,73 @@ async def _delegate(
         client_session_timeout_seconds=30,
         tool_filter=create_static_tool_filter(allowed_tool_names=list(role.tools)),
     ) as server:
+        instructions = INSTRUCTIONS + "\n" + role.task
+        observed = False
+        evidence_calls = 0
+
+        class ObservationHook(RunHooks):
+            async def on_tool_end(self, context, agent, tool, result):
+                nonlocal observed, evidence_calls
+                if tool.name != "submit_report":
+                    observed = True
+                    evidence_calls += 1
+                    # Reserve the final allowed turn for a report, not more searching.
+                    if gemini and evidence_calls >= role.turns - 1:
+                        agent.model_settings.tool_choice = "submit_report"
+
+        async def submit(context, arguments):
+            return role.output.model_validate_json(arguments).model_dump_json()
+
+        tools = []
+        if gemini:
+            # A terminal function avoids Google's JSON-mode/function-call conflict.
+            # Enable it only after this role has called an evidence tool.
+            instructions += "\nFinish by calling submit_report with your complete report."
+            tools = [
+                FunctionTool(
+                    name="submit_report",
+                    description="Submit the final validated findings or diagnosis.",
+                    params_json_schema=ensure_strict_json_schema(role.output.model_json_schema()),
+                    on_invoke_tool=submit,
+                    is_enabled=lambda context, agent: observed,
+                )
+            ]
         agent = Agent(
             name=role.name,
-            instructions=INSTRUCTIONS + "\n" + role.task,
-            model=OpenAIResponsesModel(model=model, openai_client=client),
+            instructions=instructions,
+            model=(OpenAIChatCompletionsModel if gemini else OpenAIResponsesModel)(
+                model=model, openai_client=client
+            ),
             # Require one observation before a report. The SDK resets tool_choice
             # to automatic after that first call so the role can finish early.
             model_settings=ModelSettings(
-                store=False,
+                store=None if gemini else False,
                 max_tokens=MAX_OUTPUT_TOKENS,
                 tool_choice="required",
                 parallel_tool_calls=False,
             ),
             mcp_servers=[server],
-            output_type=role.output,
+            output_type=None if gemini else role.output,
+            tools=tools,
+            reset_tool_choice=not gemini,
+            tool_use_behavior={"stop_at_tool_names": ["submit_report"]}
+            if gemini
+            else "run_llm_again",
         )
         # Keep raw telemetry out of the SDK's hosted traces.
         result = await Runner.run(
-            agent, prompt, max_turns=role.turns, run_config=RunConfig(tracing_disabled=True)
+            agent,
+            prompt,
+            max_turns=role.turns,
+            run_config=RunConfig(tracing_disabled=True),
+            hooks=ObservationHook() if gemini else None,
         )
-        return role.output.model_validate(result.final_output), _usage(result.context_wrapper.usage)
+        output = (
+            role.output.model_validate_json(result.final_output)
+            if gemini
+            else role.output.model_validate(result.final_output)
+        )
+        return output, _usage(result.context_wrapper.usage)
 
 
 async def investigate(
@@ -89,10 +199,12 @@ async def investigate(
     context: list[dict],
 ) -> tuple[Diagnosis, dict]:
     """Keep each specialist's context separate and account for every model turn."""
-    if provider != "openai" or mode not in {"fixed", "single", "multi"}:
-        raise ValueError("Choose openai and fixed, single or multi mode.")
-    if not model.strip() or not os.getenv("OPENAI_API_KEY", "").strip():
-        raise ValueError("Set OPENAI_API_KEY and supply an OpenAI model ID.")
+    if provider not in {"openai", "gemini"} or mode not in {"fixed", "single", "multi"}:
+        raise ValueError("Choose openai or gemini and fixed, single or multi mode.")
+    gemini = provider == "gemini"
+    key_name = "GEMINI_API_KEY" if gemini else "OPENAI_API_KEY"
+    if not model.strip() or not os.getenv(key_name, "").strip():
+        raise ValueError(f"Set {key_name} and supply a {provider} model ID.")
 
     usage = {}
     packet = {"incident": incident.model_dump(mode="json")}
@@ -106,9 +218,11 @@ async def investigate(
             prompt = json.dumps(packet)
             try:
                 if role:
-                    result, stats = await _delegate(client, model, role, server_args, prompt)
+                    result, stats = await _delegate(
+                        client, model, role, server_args, prompt, gemini=gemini
+                    )
                 else:
-                    result, stats = await _fixed(client, model, prompt)
+                    result, stats = await _fixed(client, model, prompt, gemini=gemini)
             except Exception:
                 span.set_status(trace.StatusCode.ERROR)
                 raise
@@ -116,10 +230,27 @@ async def investigate(
             span.set_attributes(stats)
             return result
 
+    # Gemini uses Google's Chat Completions endpoint through the same OpenAI SDK.
+    # No automatic retries: a free-tier quota failure stops the checkpointed run.
+    client_options = {}
+    timeout = TIMEOUT_SECONDS
+    if gemini:
+        client_options = {
+            "api_key": os.environ[key_name],
+            "base_url": GEMINI_URL,
+            "http_client": httpx.AsyncClient(
+                event_hooks={"request": [pace_requests(gemini_interval())]}
+            ),
+        }
+        timeout = 600
     try:
         async with (
-            asyncio.timeout(TIMEOUT_SECONDS),
-            AsyncOpenAI(max_retries=1, timeout=45) as client,
+            asyncio.timeout(timeout),
+            AsyncOpenAI(
+                max_retries=0 if gemini else 1,
+                timeout=90 if gemini else 45,
+                **client_options,
+            ) as client,
         ):
             if mode == "fixed":
                 packet["evidence"] = context
@@ -135,13 +266,13 @@ async def investigate(
                 report = await run(lead(multi=mode == "multi"))
             diagnosis = Diagnosis.model_validate(report)
     except TimeoutError:
-        raise RuntimeError(f"Investigation exceeded {TIMEOUT_SECONDS} seconds.") from None
+        raise RuntimeError(f"Investigation exceeded {timeout} seconds.") from None
     except Exception as error:
         # A raw API error can include rejected evidence, prompt text or credentials.
         while isinstance(error, ExceptionGroup):
             error = error.exceptions[0]
         raise RuntimeError(
-            f"OpenAI investigation failed ({type(error).__name__}). "
+            f"{provider} investigation failed ({type(error).__name__}). "
             "Check API credentials, model access, MCP connectivity and run limits."
         ) from None
 

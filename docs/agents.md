@@ -1,4 +1,4 @@
-# Investigating with OpenAI
+# Investigating with OpenAI or Gemini
 
 Start with a synthetic incident. Set `OPENAI_API_KEY` in your shell or secret manager and set `OPENAI_MODEL` to a model ID available to your account that supports both function calling and structured outputs. Override it with `--model` for one run. Each investigation below sends data to OpenAI and can incur charges.
 
@@ -8,11 +8,39 @@ uv run investigator run examples/incidents/01.json --provider openai --mode sing
 uv run investigator run examples/incidents/01.json --provider openai --mode multi
 ```
 
+## Gemini free-tier setup
+
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. Use a project on the Free tier. This app cannot determine your billing tier or enforce a free-only Google account. Do not enable billing for free-tier experiments.
+3. Add these entries to your ignored `.env`:
+
+```dotenv
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-3.1-flash-lite
+GEMINI_REQUEST_INTERVAL=15
+```
+
+Google currently lists [free input and output tokens for Flash-Lite](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite). Availability and quotas depend on the project. Free-tier data may be used to improve Google products. Use synthetic or public incidents.
+
+```sh
+uv run --env-file .env investigator run examples/incidents/01.json --provider gemini --mode single
+uv run --env-file .env python scripts/compare_agents.py --provider gemini --status
+uv run --env-file .env python scripts/compare_agents.py --provider gemini --limit 1
+# After checking the pilot, resume the same checkpoint:
+uv run --env-file .env python scripts/compare_agents.py --provider gemini --limit 8
+```
+
+Gemini uses Google's OpenAI-compatible **Chat Completions** endpoint through the OpenAI Python client and Agents SDK. OpenAI continues to use **Responses**. The prompts, tools, evidence validation and role budgets are shared. Gemini results go to `.investigator/agent-comparison-gemini.json`, separate from the OpenAI checkpoint. Both comparison modes use Pinecone hybrid retrieval; Pinecone has its own billing.
+
+Google rejected native JSON response mode combined with function calling in the live pilot. Gemini agents therefore finish through a typed `submit_report` function, with arguments validated locally by Pydantic. That function becomes available only after the role calls an evidence tool. The runner stops when it is submitted. The last allowed turn forces report submission rather than further evidence collection. Malformed arguments fail the investigation. This uses function parameter schemas rather than JSON response mode. The fixed baseline has no tools and retains native structured output. OpenAI agents retain their existing native structured output path.
+
+Gemini requests are spaced by 15 seconds across roles and between benchmark arms. This is conservative pacing, not a guarantee against quota errors. Google rate-limit errors stop the run without automatic SDK retries; completed reports remain saved. Change `GEMINI_REQUEST_INTERVAL` to match your account's limits before starting a new experiment. The value is fingerprinted in the checkpoint. Gemini has a 90-second per-request timeout and a 600-second investigation deadline to allow paced requests. Reported duration includes this pacing and is not a pure model-speed measurement. Specialists still have separate contexts and concurrent tasks, while model requests share the pacer.
+
 ## What changes between modes?
 
 | Mode | Input and decisions | Model turn limit |
 | --- | --- | --- |
-| `fixed` | One predetermined evidence packet goes directly to the Responses API. | 1 |
+| `fixed` | One predetermined evidence packet goes directly to the chosen model API. | 1 |
 | `single` | A lead agent starts with the incident and selects evidence through MCP. | 12 |
 | `multi` | Three specialists investigate in parallel. A lead checks their findings against the original evidence and writes the report. | 21 total |
 
@@ -34,7 +62,7 @@ Each specialist returns observations, evidence IDs and uncertainties. The lead r
 3. The lead and fixed baseline return the same [Diagnosis](../src/incident_investigator/models.py). A valid schema alone cannot verify the cause. Review the cited observations, alternatives and next checks. Missing or conflicting evidence should produce an inconclusive report.
 4. Compare reported input tokens, output tokens and model requests across roles. One model turn can include many tokens. The multi-agent configuration allows more turns, so compare total usage and time alongside accuracy. Request counts exclude transport retries.
 
-The model stage has a 180-second deadline and a 4,096-output-token limit per response. An individual API request has a 45-second timeout and at most one SDK retry. These limits do not cap total cost.
+The OpenAI model stage has a 180-second deadline and a 4,096-output-token limit per response. An individual API request has a 45-second timeout and at most one SDK retry. These limits do not cap total cost.
 
 ## Tool access and measurement
 
@@ -73,7 +101,7 @@ Both modes get the same model, frozen incident and access to hybrid retrieval wi
 
 ## Data boundary and testing
 
-The incident description, retrieved telemetry, document passages and specialist summaries can be sent to OpenAI. Review and redact them before using real incidents. The code requests `store=False`, disables hosted Agents SDK tracing and records role-level counters in local OpenTelemetry spans. These settings do not guarantee zero data retention. The model receives only read-only evidence tools. The MCP child receives the standard MCP environment and any configured Pinecone credentials.
+The incident description, retrieved telemetry, document passages and specialist summaries can be sent to your selected provider. Review and redact them before using real incidents. The OpenAI Responses path requests `store=False`. Both API paths disable hosted Agents SDK tracing and record role-level counters in local OpenTelemetry spans. Gemini data handling follows Google's tier and terms. These settings do not guarantee zero data retention. The model receives only read-only evidence tools. The MCP child receives the standard MCP environment and any configured Pinecone credentials.
 
 ```sh
 uv run pytest tests/test_agents.py -q

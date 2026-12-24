@@ -66,9 +66,12 @@ def parser():
             cmd.add_argument("--cases", type=Path, default=Path("benchmarks/incidents.json"))
             cmd.add_argument("--snapshots", type=Path, default=Path("examples/incidents"))
         if name in {"run", "benchmark"}:
-            cmd.add_argument("--provider", choices=["local", "openai", "codex"], default="local")
             cmd.add_argument(
-                "--model", help="OpenAI model ID, defaults to OPENAI_MODEL for the API"
+                "--provider", choices=["local", "openai", "gemini", "codex"], default="local"
+            )
+            cmd.add_argument(
+                "--model",
+                help="Model ID; defaults to OPENAI_MODEL or GEMINI_MODEL for the selected API",
             )
             cmd.add_argument("--mode", choices=["rules", "fixed", "single", "multi"])
             cmd.add_argument(
@@ -117,7 +120,13 @@ def execute(args):
     if args.command == "evaluate-retrieval":
         return evaluate(knowledge, args.cases)
 
-    model = args.model or (os.getenv("OPENAI_MODEL", "") if args.provider == "openai" else "")
+    from .agents import GEMINI_MODEL
+
+    default_model = {
+        "openai": os.getenv("OPENAI_MODEL", ""),
+        "gemini": os.getenv("GEMINI_MODEL", "").strip() or GEMINI_MODEL,
+    }.get(args.provider, "")
+    model = args.model or default_model
     config = dict(provider=args.provider, model=model, mode=args.mode, variant=args.variant)
     if args.trace:
         from .tracing import enable

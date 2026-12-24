@@ -44,6 +44,7 @@ flowchart LR
 | --- | --- | --- |
 | Local rules | CLI or dashboard, bundled runbooks | Eight synthetic cases and the Docker capture |
 | OpenAI Responses API | `--provider openai --mode fixed` | Scripted HTTP responses |
+| Gemini through OpenAI SDK | `--provider gemini --mode fixed`, `single` or `multi` | Scripted Chat Completions with real SDK and MCP; live pilot pending |
 | OpenAI Agents SDK | `--provider openai --mode single` or `multi` | Scripted HTTP responses with real SDK and MCP subprocesses |
 | OpenAI Codex CLI | `--provider codex` with a signed-in CLI | Two saved model runs with fixed evidence |
 
@@ -62,7 +63,7 @@ For agent runs, set `OPENAI_API_KEY` and `OPENAI_MODEL` in your environment. The
 uv run investigator run examples/incidents/09.json --provider openai --mode single --out .investigator/agent.json
 ```
 
-See [OpenAI modes and limits](docs/agents.md), [runbook search and Pinecone](docs/retrieval.md) and [capturing your own telemetry](docs/telemetry.md). Review telemetry and documents for sensitive content before sending them to hosted services. The dashboard runs on loopback and offers local analysis only. This project does not perform remediation.
+See [OpenAI and Gemini modes and limits](docs/agents.md), [runbook search and Pinecone](docs/retrieval.md) and [capturing your own telemetry](docs/telemetry.md). Review telemetry and documents for sensitive content before sending them to hosted services. The dashboard runs on loopback and offers local analysis only. This project does not perform remediation.
 
 ## What the benchmarks show
 

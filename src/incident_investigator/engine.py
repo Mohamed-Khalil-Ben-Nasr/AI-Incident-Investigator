@@ -54,7 +54,10 @@ async def run(
     """The caller indexes documents before the run. Each run has its own evidence ledger."""
     started = perf_counter()
     run_id = uuid4().hex
-    mode = mode or {"local": "rules", "openai": "single", "codex": "fixed"}[provider]
+    mode = (
+        mode
+        or {"local": "rules", "openai": "single", "gemini": "single", "codex": "fixed"}[provider]
+    )
     variant = variant or DEFAULTS[knowledge.mode]
     with (
         tempfile.TemporaryDirectory() as temp,
@@ -91,7 +94,7 @@ async def run(
             if mode != "rules" or model:
                 raise ValueError("Use --provider openai with model and agent options.")
             diagnosis = analyst.investigate(incident, tools)
-        elif provider == "openai":
+        elif provider in {"openai", "gemini"}:
             from .agents import investigate
 
             packet = analyst.fixed_packet(incident, tools) if mode == "fixed" else []

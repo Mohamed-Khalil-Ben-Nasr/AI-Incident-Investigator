@@ -129,3 +129,23 @@ def test_empty_pinecone_stops_before_openai(runner, tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "run", lambda *args, **kwargs: pytest.fail("Model call"))
     with pytest.raises(RuntimeError, match="no payment runbook"):
         asyncio.run(runner.compare(1, tmp_path / "comparison.json"))
+
+
+def test_gemini_checkpoint_cannot_mix_openai_results(runner, tmp_path, monkeypatch):
+    path = tmp_path / "gemini.json"
+    monkeypatch.setenv("GEMINI_API_KEY", "example-gemini-secret")
+    monkeypatch.setenv("GEMINI_REQUEST_INTERVAL", "0")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+
+    async def gemini_report(*args, **kwargs):
+        assert kwargs["provider"] == "gemini"
+        assert kwargs["model"] == "gemini-3.1-flash-lite"
+        return await abstain(*args, **{**kwargs, "provider": "openai"})
+
+    monkeypatch.setattr(runner, "run", gemini_report)
+    result = asyncio.run(runner.compare(1, path, provider="gemini"))
+    assert result["config"]["provider"] == "gemini"
+    assert result["completed_pairs"] == 1
+    assert "secret" not in path.read_text()
+    with pytest.raises(ValueError, match="Inputs changed"):
+        asyncio.run(runner.compare(1, path, provider="openai"))

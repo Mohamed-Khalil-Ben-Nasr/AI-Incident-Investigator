@@ -34,6 +34,7 @@ MCP_SCRIPT = """
 import os
 from mcp.server.fastmcp import FastMCP
 assert 'OPENAI_API_KEY' not in os.environ
+assert 'GEMINI_API_KEY' not in os.environ
 assert os.environ['PINECONE_API_KEY'] == 'test-key'
 assert os.environ['PINECONE_INDEX_HOST'] == 'test-host'
 server = FastMCP('test')
@@ -78,20 +79,31 @@ def message(data: dict) -> httpx.Response:
     )
 
 
-def run(monkeypatch, mode, handler):
+def run(monkeypatch, mode, handler, provider="openai"):
     """Replace the HTTP transport, leaving the SDK and MCP code intact."""
     monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setenv("GEMINI_API_KEY", "gemini-test")
+    monkeypatch.setenv("GEMINI_REQUEST_INTERVAL", "0")
     monkeypatch.setenv("PINECONE_API_KEY", "test-key")
     monkeypatch.setenv("PINECONE_INDEX_HOST", "test-host")
-    monkeypatch.setattr(
-        agents,
-        "AsyncOpenAI",
-        lambda **kwargs: AsyncOpenAI(
-            **kwargs, http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
-        ),
-    )
+    if provider == "gemini":
+        http_client = httpx.AsyncClient
+
+        class MockClient(http_client):
+            def __init__(self, **kwargs):
+                super().__init__(**kwargs, transport=httpx.MockTransport(handler))
+
+        monkeypatch.setattr(agents.httpx, "AsyncClient", MockClient)
+    else:
+        monkeypatch.setattr(
+            agents,
+            "AsyncOpenAI",
+            lambda **kwargs: AsyncOpenAI(
+                **kwargs, http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
+            ),
+        )
     return asyncio.run(
-        agents.investigate(INCIDENT, "openai", mode, "test", ["-c", MCP_SCRIPT], [{"id": "fixed"}])
+        agents.investigate(INCIDENT, provider, mode, "test", ["-c", MCP_SCRIPT], [{"id": "fixed"}])
     )
 
 
@@ -276,3 +288,112 @@ def test_multi_agent_uses_real_snapshot_and_shared_journal(monkeypatch, tmp_path
     assert [r["id"] for r in report.evidence] == ["T5", "L2"]
     assert len(report.stats["calls"]) == 4
     assert report.stats["requests"] == 8
+
+
+@pytest.mark.parametrize("mode", ["fixed", "single", "multi"])
+@pytest.mark.parametrize("exhaust_budget", [False, True])
+def test_gemini_chat_completions_and_mcp(monkeypatch, mode, exhaust_budget):
+    """Google endpoint contract through the real SDK; model replies are scripted."""
+    requests = []
+
+    def answer(request):
+        assert str(request.url) == agents.GEMINI_URL + "chat/completions"
+        assert request.headers["authorization"] == "Bearer gemini-test"
+        body = json.loads(request.content)
+        requests.append(body)
+        tools = {t["function"]["name"] for t in body.get("tools", [])}
+        observed = any(m["role"] == "tool" for m in body["messages"])
+        message = {"role": "assistant", "content": None}
+        forced = isinstance(body.get("tool_choice"), dict)
+        if tools and (not observed or (exhaust_budget and not forced)):
+            message["tool_calls"] = [
+                {
+                    "id": f"call_{len(requests)}",
+                    "type": "function",
+                    "function": {"name": sorted(tools - {"submit_report"})[0], "arguments": "{}"},
+                }
+            ]
+        elif tools:
+            assert "submit_report" in tools
+            report = REPORT if len(tools) == 6 else FINDING
+            message["tool_calls"] = [
+                {
+                    "id": "final_1",
+                    "type": "function",
+                    "function": {"name": "submit_report", "arguments": json.dumps(report)},
+                }
+            ]
+        else:
+            message["content"] = json.dumps(REPORT)
+        return httpx.Response(
+            200,
+            json={
+                "id": "chatcmpl_test",
+                "object": "chat.completion",
+                "created": 0,
+                "model": "test",
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": message,
+                        "finish_reason": "tool_calls" if "tool_calls" in message else "stop",
+                    }
+                ],
+                "usage": {"prompt_tokens": 20, "completion_tokens": 5, "total_tokens": 25},
+            },
+        )
+
+    diagnosis, stats = run(monkeypatch, mode, answer, provider="gemini")
+    assert diagnosis == Diagnosis(**REPORT)
+    expected = (
+        {"fixed": 1, "single": 12, "multi": 21}
+        if exhaust_budget
+        else {"fixed": 1, "single": 2, "multi": 8}
+    )
+    assert stats["requests"] == len(requests) == expected[mode]
+    assert stats["input_tokens"] == 20 * len(requests)
+    assert stats["output_tokens"] == 5 * len(requests)
+    if mode == "fixed":
+        assert requests[0]["response_format"]["type"] == "json_schema"
+    else:
+        # Regression: Google rejects native JSON response mode alongside tools.
+        assert all("response_format" not in r for r in requests)
+        assert all(
+            "Finish by calling submit_report" in r["messages"][0]["content"] for r in requests
+        )
+        for r in requests:
+            names = {t["function"]["name"] for t in r["tools"]}
+            observed = any(m["role"] == "tool" for m in r["messages"])
+            assert ("submit_report" in names) == observed
+            if isinstance(r["tool_choice"], dict):
+                assert r["tool_choice"]["function"]["name"] == "submit_report"
+            else:
+                assert r["tool_choice"] == "required"
+    if mode == "multi":
+        assert set(stats["roles"]) == {"metrics", "requests", "knowledge", "lead"}
+        assert "findings" in requests[-1]["messages"][1]["content"]
+    if mode != "fixed":
+        assert {len(r["tools"]) for r in requests} == (
+            {1, 2, 3, 4, 5, 6} if mode == "multi" else {5, 6}
+        )
+        assert any(m["role"] == "tool" for r in requests for m in r["messages"])
+
+
+def test_gemini_quota_failure_stops_without_retries(monkeypatch):
+    calls = []
+
+    def reject(request):
+        calls.append(request)
+        return httpx.Response(429, json={"error": {"message": "private-quota-detail"}})
+
+    with pytest.raises(RuntimeError, match="gemini investigation failed.*RateLimitError") as error:
+        run(monkeypatch, "fixed", reject, provider="gemini")
+    assert len(calls) == 1
+    assert "private-quota-detail" not in str(error.value)
+
+
+def test_gemini_requires_its_own_key(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "openai-is-not-gemini")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="GEMINI_API_KEY"):
+        asyncio.run(agents.investigate(INCIDENT, "gemini", "single", "test", [], []))
