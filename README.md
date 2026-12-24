@@ -144,7 +144,7 @@ Here's one possible investigation of the checkout failure. The arrows illustrate
 ```mermaid
 sequenceDiagram
     participant M as Model
-    participant H as Agents SDK
+    participant H as Agent harness
     participant T as MCP server
     H->>T: Discover allowed tools
     T-->>H: Tool names and argument schemas
@@ -160,9 +160,9 @@ sequenceDiagram
     M-->>H: Choose another check or submit report
 ```
 
-The **OpenAI Agents SDK** runs this loop through `Runner.run`. Our [orchestration code](src/incident_investigator/agents/__init__.py) supplies the instructions, permitted tools, model and turn limit. Together these form the *agent harness*. In the live comparison, Gemini made the decisions through Google's OpenAI-compatible endpoint.
+The **model** chooses the next check. The **harness** runs that check, sends the result back to the model and decides when to stop. Our [Python orchestrator](src/incident_investigator/agents/__init__.py) can run the same role with the OpenAI Agents SDK or [Google Antigravity](src/incident_investigator/agents/antigravity.py). Both can ask Gemini to make the decisions.
 
-One implementation detail matters here. We needed Gemini to use tools and finish with structured data. We added a final function called `submit_report` and enabled it only after an evidence call. Pydantic checks its arguments, so the engine receives a typed answer it can inspect.
+We needed Gemini to use tools and finish with structured data. After the first tool result, we expose a final function called `submit_report` in OpenAI Agents or `finish` in Antigravity. Pydantic checks the arguments before the engine inspects the citations.
 
 ## 5. Divide the investigation among specialists
 
@@ -201,7 +201,7 @@ The check has a limit. A model can cite a real payment error and still misinterp
 
 Switch the dashboard to [case 07](examples/incidents/07.json). Inventory and shipping both failed under checkout. The sample can't separate their effects. The expected answer is **inconclusive**, with no service named.
 
-We ran both modes with Pinecone hybrid search on eight synthetic incidents with [labels](benchmarks/incidents.json) kept outside the tools. The [scorer](src/incident_investigator/benchmark.py) checks the service and diagnosis status, then checks whether fault reports cite a labeled signal. Rejected reports count as misses.
+We ran both modes with the OpenAI Agents SDK and Pinecone hybrid search on eight synthetic incidents with [labels](benchmarks/incidents.json) kept outside the tools. The [scorer](src/incident_investigator/benchmark.py) checks the service and diagnosis status, then checks whether fault reports cite a labeled signal. Rejected reports count as misses.
 
 | Gemini 3.1 Flash Lite | Single | Team |
 | --- | ---: | ---: |
@@ -216,6 +216,12 @@ We ran both modes with Pinecone hybrid search on eight synthetic incidents with 
 The [comparison runner](scripts/compare_agents.py) saves progress after each outcome. The usage rows compare only the five cases with valid reports from both modes. They exclude failed attempts and measure resource use, so they can't tell you the total bill.
 
 These were live Gemini calls on synthetic data. The Docker capture in case 09 is a separate experiment. Offline SDK tests use scripted model replies to exercise the tool loop without measuring model quality.
+
+### Would a different harness help?
+
+To separate the effect of the harness from the effect of delegation, we added **32 new synthetic incidents**. Each case gets four investigations, switching between OpenAI Agents and Antigravity in both single and team mode. Gemini, role budgets, evidence and scoring stay fixed.
+
+The [rules baseline](benchmarks/results/rules-heldout.json) matched 28/32. It blamed checkout in [case 21](benchmarks/heldout/snapshots/21.json) because it saw a timeout there. The missing downstream spans leave the cause unresolved. Can an agent spot that gap? [Follow the harness experiment](docs/harnesses.md) to see how the comparison works and how to read the results.
 
 ## 7. Debug the investigator itself
 

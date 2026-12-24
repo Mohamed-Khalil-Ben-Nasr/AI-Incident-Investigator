@@ -1,0 +1,96 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "More than one shopper received a generic order error. Are these the same incident?",
+    "start": "2026-12-09T21:45:00Z",
+    "end": "2026-12-09T21:50:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-09T21:46:17.020000Z",
+      "summary": "Quote failed in 410 ms",
+      "name": "Quote",
+      "trace_id": "0e78e0466f9c7af716c0bd70c3a91865",
+      "duration_ms": 410,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "shipping",
+      "timestamp": "2026-12-09T21:46:17.428000Z",
+      "summary": "Carrier rejected expired access token",
+      "error": true,
+      "trace_id": "0e78e0466f9c7af716c0bd70c3a91865"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T21:46:17Z",
+      "summary": "PlaceOrder failed in 466 ms",
+      "name": "PlaceOrder",
+      "trace_id": "0e78e0466f9c7af716c0bd70c3a91865",
+      "duration_ms": 466,
+      "error": true
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T21:47:59.037000Z",
+      "summary": "Charge failed in 928 ms",
+      "name": "Charge",
+      "trace_id": "393e8993334e589e67518993917ea328",
+      "duration_ms": 928,
+      "error": true,
+      "parent_id": "T3"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-09T21:47:59.960000Z",
+      "summary": "Ledger write timed out",
+      "error": true,
+      "trace_id": "393e8993334e589e67518993917ea328"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T21:47:59Z",
+      "summary": "PlaceOrder failed in 980 ms",
+      "name": "PlaceOrder",
+      "trace_id": "393e8993334e589e67518993917ea328",
+      "duration_ms": 980,
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-09T21:50:00Z",
+      "summary": "quote failures: 8 % (previous window 0 %)",
+      "name": "quote failures",
+      "baseline": 0,
+      "value": 8,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T21:50:00Z",
+      "summary": "charge timeouts: 7 % (previous window 0 %)",
+      "name": "charge timeouts",
+      "baseline": 0,
+      "value": 7,
+      "unit": "%"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "Page requests sometimes hang when a user opens the storefront.",
+    "start": "2026-12-09T18:30:00Z",
+    "end": "2026-12-09T18:35:00Z"
+  },
+  "observations": [
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "frontend",
+      "timestamp": "2026-12-09T18:30:33Z",
+      "summary": "OTLP exporter queue overflow; batch dropped",
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "frontend",
+      "timestamp": "2026-12-09T18:35:00Z",
+      "summary": "exporter dropped spans: 83 % (previous window 0 %)",
+      "name": "exporter dropped spans",
+      "baseline": 0,
+      "value": 83,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "frontend",
+      "timestamp": "2026-12-09T18:35:00Z",
+      "summary": "active instances: 8 instances (previous window 8 instances)",
+      "name": "active instances",
+      "baseline": 8,
+      "value": 8,
+      "unit": "instances"
+    }
+  ]
+}

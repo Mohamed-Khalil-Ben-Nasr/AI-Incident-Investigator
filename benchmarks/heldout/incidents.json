@@ -1,0 +1,436 @@
+[
+  {
+    "file": "10.json",
+    "status": "likely",
+    "service": "redis",
+    "keywords": [
+      "oom",
+      "memory",
+      "evict",
+      "capacity"
+    ],
+    "signals": [
+      "L1",
+      "M1",
+      "T3"
+    ],
+    "rationale": "A lock write failed at Redis under the memory cap. Cart and checkout reported the same propagated error."
+  },
+  {
+    "file": "11.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "Both sampled orders completed promptly and aggregate errors stayed at zero. The reported symptom was not reproduced."
+  },
+  {
+    "file": "12.json",
+    "status": "likely",
+    "service": "frontend",
+    "keywords": [
+      "event loop",
+      "render",
+      "blocked",
+      "blocking"
+    ],
+    "signals": [
+      "L1",
+      "M1"
+    ],
+    "rationale": "Both downstream calls ended early. A long rendering stall accounts for nearly all elapsed time."
+  },
+  {
+    "file": "13.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "Both mandatory checks failed independently on the same request. Neither failure explains the other."
+  },
+  {
+    "file": "14.json",
+    "status": "likely",
+    "service": "postgres",
+    "keywords": [
+      "lock",
+      "contention",
+      "55p03"
+    ],
+    "signals": [
+      "L1",
+      "M1",
+      "T3"
+    ],
+    "rationale": "The traced database update timed out waiting for a transaction lock while sessions accumulated."
+  },
+  {
+    "file": "15.json",
+    "status": "likely",
+    "service": "product-catalog",
+    "keywords": [
+      "decode",
+      "json",
+      "schema",
+      "color"
+    ],
+    "signals": [
+      "L1",
+      "M1",
+      "T2"
+    ],
+    "rationale": "Catalog rev 31 failed decoding an object field after a successful read. The prior revision parsed the same item."
+  },
+  {
+    "file": "16.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "The slowdown is in a different region from the complaint. Sampled EU latency is stable."
+  },
+  {
+    "file": "17.json",
+    "status": "likely",
+    "service": "recommendation",
+    "keywords": [
+      "dns",
+      "resolver",
+      "resolve",
+      "lookup",
+      "host"
+    ],
+    "signals": [
+      "T2",
+      "L1",
+      "M1"
+    ],
+    "rationale": "The page succeeds with a fallback. Only the related-items service reports failing DNS lookups for its cache."
+  },
+  {
+    "file": "18.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "The production sample settled normally and the failing signature belongs to a test merchant. There is no linked pending charge."
+  },
+  {
+    "file": "19.json",
+    "status": "likely",
+    "service": "inventory",
+    "keywords": [
+      "password",
+      "auth",
+      "credential",
+      "secret",
+      "login"
+    ],
+    "signals": [
+      "L1",
+      "M1",
+      "T2"
+    ],
+    "rationale": "Inventory logs a rejected database login with a rotated credential. Capacity remains available."
+  },
+  {
+    "file": "20.json",
+    "status": "likely",
+    "service": "shipping",
+    "keywords": [
+      "socket",
+      "pool",
+      "acquir",
+      "connection"
+    ],
+    "signals": [
+      "L1",
+      "M2"
+    ],
+    "rationale": "The shipping client waited for a socket before the short carrier request."
+  },
+  {
+    "file": "21.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "A caller deadline is visible but the downstream calls are missing. The sample cannot separate a local delay from a dependency timeout."
+  },
+  {
+    "file": "22.json",
+    "status": "likely",
+    "service": "cart",
+    "keywords": [
+      "memory",
+      "oom",
+      "heap",
+      "allocat"
+    ],
+    "signals": [
+      "L1",
+      "L2",
+      "M1"
+    ],
+    "rationale": "Memory exhaustion terminated the cart worker after a fast cache lookup."
+  },
+  {
+    "file": "23.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "A normal issuer decline at a stable rate does not localize an infrastructure fault."
+  },
+  {
+    "file": "24.json",
+    "status": "likely",
+    "service": "checkout",
+    "keywords": [
+      "descriptor",
+      "emfile",
+      "open files",
+      "socket"
+    ],
+    "signals": [
+      "L1",
+      "M1"
+    ],
+    "rationale": "Checkout cannot allocate a local socket near its descriptor limit. Cart completed successfully."
+  },
+  {
+    "file": "25.json",
+    "status": "likely",
+    "service": "payment",
+    "keywords": [
+      "certificat",
+      "trust",
+      "tls",
+      "issuer"
+    ],
+    "signals": [
+      "L1",
+      "M1",
+      "T2"
+    ],
+    "rationale": "Payment cannot verify the vault certificate on the stored-card path. One-time charges bypass that path."
+  },
+  {
+    "file": "26.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "Only telemetry loss is established. No request duration, affected path or backend behavior is available."
+  },
+  {
+    "file": "27.json",
+    "status": "likely",
+    "service": "product-catalog",
+    "keywords": [
+      "cpu",
+      "serializ",
+      "throttl"
+    ],
+    "signals": [
+      "L1",
+      "M1",
+      "M2"
+    ],
+    "rationale": "Catalog serialization accounts for the delay alongside CPU throttling. Cache access completes early."
+  },
+  {
+    "file": "28.json",
+    "status": "likely",
+    "service": "inventory",
+    "keywords": [
+      "publisher",
+      "worker",
+      "queue",
+      "backlog"
+    ],
+    "signals": [
+      "T3",
+      "L1",
+      "M1",
+      "M2"
+    ],
+    "rationale": "The inventory publisher queue grew after losing workers. The trace spends nearly all its time waiting for a publisher."
+  },
+  {
+    "file": "29.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "Both independent reads blocked the same request for almost identical durations. No shared mechanism or unique cause is shown."
+  },
+  {
+    "file": "30.json",
+    "status": "likely",
+    "service": "shipping",
+    "keywords": [
+      "locale",
+      "fr-ca",
+      "region",
+      "currency",
+      "format"
+    ],
+    "signals": [
+      "L1",
+      "T2",
+      "M1"
+    ],
+    "rationale": "The shipping service rejects the French Canadian locale, while the English Canadian control succeeds."
+  },
+  {
+    "file": "31.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "A confirmed zero stock response explains the display without establishing any service malfunction."
+  },
+  {
+    "file": "32.json",
+    "status": "likely",
+    "service": "payment",
+    "keywords": [
+      "pool",
+      "acquir",
+      "connection"
+    ],
+    "signals": [
+      "T2",
+      "L1",
+      "M1"
+    ],
+    "rationale": "The charge failed waiting for a ledger connection, without evidence of slow database execution."
+  },
+  {
+    "file": "33.json",
+    "status": "likely",
+    "service": "product-catalog",
+    "keywords": [
+      "lag",
+      "stale",
+      "version",
+      "consumer",
+      "offset"
+    ],
+    "signals": [
+      "L1",
+      "L2",
+      "M1"
+    ],
+    "rationale": "A suspended catalog price consumer coincides with lag and the traced response is six versions behind."
+  },
+  {
+    "file": "34.json",
+    "status": "likely",
+    "service": "recommendation",
+    "keywords": [
+      "cache",
+      "expir",
+      "rebuild",
+      "miss"
+    ],
+    "signals": [
+      "L1",
+      "M1",
+      "T3"
+    ],
+    "rationale": "Fast misses force expensive recommendation rebuilds following simultaneous cache expiry."
+  },
+  {
+    "file": "35.json",
+    "status": "likely",
+    "service": "checkout",
+    "keywords": [
+      "garbage",
+      "gc",
+      "pause"
+    ],
+    "signals": [
+      "L1",
+      "L2",
+      "M1"
+    ],
+    "rationale": "The long checkout process pause happens after the charge completes and accounts for nearly all excess latency."
+  },
+  {
+    "file": "36.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "Two producers contradict each other for the same shard. One successful trace cannot settle the disagreement."
+  },
+  {
+    "file": "37.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "The elevated shipping workload lies outside the search request path. Search timings are consistent with baseline."
+  },
+  {
+    "file": "38.json",
+    "status": "likely",
+    "service": "recommendation",
+    "keywords": [
+      "429",
+      "rate",
+      "quota",
+      "limit"
+    ],
+    "signals": [
+      "T3",
+      "L1",
+      "M1"
+    ],
+    "rationale": "Recommendation rate limits triggered the frontend fallback. The main product request succeeds."
+  },
+  {
+    "file": "39.json",
+    "status": "inconclusive",
+    "service": null,
+    "keywords": [],
+    "signals": [],
+    "rationale": "The two orders failed in different dependencies for distinct reasons. Neither suspect explains both failures."
+  },
+  {
+    "file": "40.json",
+    "status": "likely",
+    "service": "redis",
+    "keywords": [
+      "read-only",
+      "readonly",
+      "replica",
+      "failover"
+    ],
+    "signals": [
+      "T2",
+      "L1",
+      "M1"
+    ],
+    "rationale": "The Redis replica rejects writes in read-only mode but the control read succeeds."
+  },
+  {
+    "file": "41.json",
+    "status": "likely",
+    "service": "shipping",
+    "keywords": [
+      "express",
+      "carrier",
+      "deadline",
+      "timeout"
+    ],
+    "signals": [
+      "T3",
+      "L1",
+      "M1"
+    ],
+    "rationale": "Only the express quote exceeded its carrier deadline. Checkout fell back to a successful standard quote."
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "kind": "deterministic_rules_on_heldout_synthetic_incidents",
+  "retrieval": "local",
+  "cases": 32,
+  "failed_runs": 0,
+  "service_and_status_matches": 28,
+  "fault_cases": 20,
+  "keyword_hits": 17,
+  "signal_hits": 19,
+  "median_ms": 3.72,
+  "tool_calls": 151,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "correct_abstentions": 11,
+  "missed_cases": [
+    "21.json",
+    "28.json",
+    "33.json",
+    "34.json"
+  ]
+}

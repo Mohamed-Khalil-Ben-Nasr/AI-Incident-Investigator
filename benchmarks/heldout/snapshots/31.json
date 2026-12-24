@@ -1,0 +1,62 @@
+{
+  "incident": {
+    "service": "cart",
+    "symptom": "Users cannot add the featured item. Is the store malfunctioning?",
+    "start": "2026-12-09T19:45:00Z",
+    "end": "2026-12-09T19:50:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "inventory",
+      "timestamp": "2026-12-09T19:47:03.007000Z",
+      "summary": "CheckStock completed in 30 ms",
+      "name": "CheckStock",
+      "trace_id": "8b509d616083326227bd787d95c0357e",
+      "duration_ms": 30,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "inventory",
+      "timestamp": "2026-12-09T19:47:03.029000Z",
+      "summary": "Available units for featured item = 0",
+      "error": false,
+      "trace_id": "8b509d616083326227bd787d95c0357e"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "cart",
+      "timestamp": "2026-12-09T19:47:03.048000Z",
+      "summary": "Out-of-stock message returned",
+      "error": false,
+      "trace_id": "8b509d616083326227bd787d95c0357e"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "cart",
+      "timestamp": "2026-12-09T19:47:03Z",
+      "summary": "AddItem completed in 59 ms",
+      "name": "AddItem",
+      "trace_id": "8b509d616083326227bd787d95c0357e",
+      "duration_ms": 59,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "inventory",
+      "timestamp": "2026-12-09T19:50:00Z",
+      "summary": "stock check failures: 0 % (previous window 0 %)",
+      "name": "stock check failures",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "Account pages sometimes freeze while loading order details.",
+    "start": "2026-12-09T19:15:00Z",
+    "end": "2026-12-09T19:20:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "postgres",
+      "timestamp": "2026-12-09T19:15:47.009000Z",
+      "summary": "SELECT orders completed in 1780 ms",
+      "name": "SELECT orders",
+      "trace_id": "1e6abaac80fe8e2b13bff64b46f21441",
+      "duration_ms": 1780,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "redis",
+      "timestamp": "2026-12-09T19:15:47.010000Z",
+      "summary": "GET profile completed in 1779 ms",
+      "name": "GET profile",
+      "trace_id": "1e6abaac80fe8e2b13bff64b46f21441",
+      "duration_ms": 1779,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T19:15:47Z",
+      "summary": "GET /history completed in 1840 ms",
+      "name": "GET /history",
+      "trace_id": "1e6abaac80fe8e2b13bff64b46f21441",
+      "duration_ms": 1840,
+      "error": false
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "frontend",
+      "timestamp": "2026-12-09T19:15:48.799000Z",
+      "summary": "Both required reads exceeded the soft deadline",
+      "error": true,
+      "trace_id": "1e6abaac80fe8e2b13bff64b46f21441"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "postgres",
+      "timestamp": "2026-12-09T19:20:00Z",
+      "summary": "order read p95: 1795 ms (previous window 80 ms)",
+      "name": "order read p95",
+      "baseline": 80,
+      "value": 1795,
+      "unit": "ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-09T19:20:00Z",
+      "summary": "profile read p95: 1783 ms (previous window 9 ms)",
+      "name": "profile read p95",
+      "baseline": 9,
+      "value": 1783,
+      "unit": "ms"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Customers intermittently cannot submit an order, regardless of payment type.",
+    "start": "2026-12-09T18:00:00Z",
+    "end": "2026-12-09T18:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "cart",
+      "timestamp": "2026-12-09T18:02:23.006000Z",
+      "summary": "GetCart completed in 11 ms",
+      "name": "GetCart",
+      "trace_id": "d3e461487f25607d86966ee662b3403f",
+      "duration_ms": 11,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-09T18:02:23.023000Z",
+      "summary": "socket: too many open files (EMFILE), failed to start delivery request",
+      "error": true,
+      "trace_id": "d3e461487f25607d86966ee662b3403f"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T18:02:23Z",
+      "summary": "PlaceOrder failed in 32 ms",
+      "name": "PlaceOrder",
+      "trace_id": "d3e461487f25607d86966ee662b3403f",
+      "duration_ms": 32,
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-09T18:05:00Z",
+      "summary": "open file descriptors: 4095 descriptors (previous window 125 descriptors)",
+      "name": "open file descriptors",
+      "baseline": 125,
+      "value": 4095,
+      "unit": "descriptors"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-09T18:05:00Z",
+      "summary": "descriptor limit: 4096 descriptors (previous window 4096 descriptors)",
+      "name": "descriptor limit",
+      "baseline": 4096,
+      "value": 4096,
+      "unit": "descriptors"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-09T18:05:00Z",
+      "summary": "error ratio: 0 % (previous window 0 %)",
+      "name": "error ratio",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

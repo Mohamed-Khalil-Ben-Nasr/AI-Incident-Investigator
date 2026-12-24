@@ -1,0 +1,85 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "The browse page now takes several seconds to start responding.",
+    "start": "2026-12-09T15:00:00Z",
+    "end": "2026-12-09T15:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:01:20.012000Z",
+      "summary": "ListProducts completed in 39 ms",
+      "name": "ListProducts",
+      "trace_id": "de034c9c279085cc34866210973fa7e2",
+      "duration_ms": 39,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T15:01:20.015000Z",
+      "summary": "GetRelated completed in 62 ms",
+      "name": "GetRelated",
+      "trace_id": "de034c9c279085cc34866210973fa7e2",
+      "duration_ms": 62,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T15:01:20.070000Z",
+      "summary": "Returned 4 items",
+      "error": false,
+      "trace_id": "de034c9c279085cc34866210973fa7e2"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T15:01:20Z",
+      "summary": "GET /browse completed in 2620 ms",
+      "name": "GET /browse",
+      "trace_id": "de034c9c279085cc34866210973fa7e2",
+      "duration_ms": 2620,
+      "error": false
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "frontend",
+      "timestamp": "2026-12-09T15:01:22.603000Z",
+      "summary": "Event loop blocked for 2480 ms in renderTemplate on revision blue-18",
+      "error": true,
+      "trace_id": "de034c9c279085cc34866210973fa7e2"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "frontend",
+      "timestamp": "2026-12-09T15:05:00Z",
+      "summary": "event loop lag p99: 2430 ms (previous window 10 ms)",
+      "name": "event loop lag p99",
+      "baseline": 10,
+      "value": 2430,
+      "unit": "ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:05:00Z",
+      "summary": "response p95: 48 ms (previous window 50 ms)",
+      "name": "response p95",
+      "baseline": 50,
+      "value": 48,
+      "unit": "ms"
+    }
+  ]
+}

@@ -15,6 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+antigravity = ["google-antigravity==0.1.24", "aiohttp>=3.12,<4"]
 dense = ["fastembed>=0.6,<1"]
 
 [dependency-groups]

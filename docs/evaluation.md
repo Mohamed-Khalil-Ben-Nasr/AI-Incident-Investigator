@@ -30,6 +30,10 @@ The team used more requests for the same score. Both struggled when the right an
 
 The [rules baseline](../benchmarks/results/rules.json) matched 8/8 on these development fixtures. The rules explicitly decline to diagnose when zero or multiple services meet their criteria. New fault families and independent labels are needed to judge how well any approach generalizes.
 
+## Does the harness change the answer?
+
+The [second experiment](harnesses.md) holds Gemini constant and crosses two harnesses with the same two team structures. Its 32 synthetic cases are separate from the original eight. [Local deterministic replay](../benchmarks/results/rules-heldout.json) identified 17/20 labeled faults and correctly withheld a diagnosis in 11/12 inconclusive cases. Compare the two harnesses on the same cases within each mode. A partial live sample and the full local baseline have different denominators.
+
 ## Reproduce the local baselines
 
 ```sh

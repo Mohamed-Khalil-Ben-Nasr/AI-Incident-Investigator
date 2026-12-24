@@ -8,14 +8,14 @@ The working prototype is ready for [local replay](README.md). The next goal is t
 
 | Area | Implemented | Next evidence needed |
 | --- | --- | --- |
-| [Runbook retrieval](docs/retrieval.md) | Incremental Markdown indexing, BM25, local dense retrieval, rank fusion, service filters, reranking, optional Pinecone | Held-out queries, a larger corpus and a live Pinecone smoke test |
+| [Runbook retrieval](docs/retrieval.md) | Incremental Markdown indexing, BM25, local dense retrieval, rank fusion, service filters, reranking, live Pinecone | Held-out queries and a larger corpus |
 | [Telemetry](docs/telemetry.md) | Prometheus, Jaeger and OpenSearch capture, saved payment fault from the OpenTelemetry Demo | More fault families and repeated healthy controls |
 | [MCP](src/incident_investigator/tools.py) | Five bounded read-only tools, role filters, shared call budget and journal | More tests for noisy telemetry, bad data and missing services |
-| [OpenAI](docs/agents.md) | Responses API, Agents SDK single and multi-agent modes, optional fixed-packet Codex CLI | Real API measurements across modes with one model |
-| [Evaluation](benchmarks/results) | Eight synthetic incident fixtures, 20 retrieval queries, local OpenTelemetry spans, role usage and per-call timings | Independent incident labels and manual evidence review |
+| [Agent harnesses](docs/harnesses.md) | OpenAI Agents SDK and Antigravity with Gemini, optional OpenAI Responses and fixed-packet Codex CLI | Compare matched outcomes, abstentions and request counts |
+| [Evaluation](benchmarks/results) | Eight original and 32 held-out synthetic incidents, 20 retrieval queries, local OpenTelemetry spans, role usage and per-call timings | Independent incident labels and manual evidence review |
 | [Interface](src/incident_investigator/api.py) | FastAPI dashboard, JSON import and export, CLI and offline CI workflow | Feedback from a fresh user |
 
-The current evidence includes two saved Codex CLI runs, local neural retrieval measurements and one controlled Docker fault. The OpenAI API and Pinecone tests use scripted HTTP. No model weights have been trained.
+The evidence includes saved Codex CLI runs, local and hosted retrieval measurements, live Gemini investigations on synthetic data and one controlled Docker fault. The offline SDK tests use scripted HTTP. Live OpenAI model measurements remain pending. No model weights have been trained.
 
 ## Review schedule
 

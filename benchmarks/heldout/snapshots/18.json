@@ -1,0 +1,61 @@
+{
+  "incident": {
+    "service": "payment",
+    "symptom": "Order history shows pending charges after an intermittent callback warning.",
+    "start": "2026-12-09T16:30:00Z",
+    "end": "2026-12-09T16:35:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "postgres",
+      "timestamp": "2026-12-09T16:32:11.011000Z",
+      "summary": "UPDATE ledger completed in 16 ms",
+      "name": "UPDATE ledger",
+      "trace_id": "5dcdcb3de4d96f920002355e5de209c8",
+      "duration_ms": 16,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-09T16:32:11.047000Z",
+      "summary": "Callback recorded. status=settled",
+      "error": false,
+      "trace_id": "5dcdcb3de4d96f920002355e5de209c8"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T16:32:11Z",
+      "summary": "ReceiveCallback completed in 52 ms",
+      "name": "ReceiveCallback",
+      "trace_id": "5dcdcb3de4d96f920002355e5de209c8",
+      "duration_ms": 52,
+      "error": false
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-09T16:33:25Z",
+      "summary": "Callback signature verification failed on test merchant",
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T16:35:00Z",
+      "summary": "production callback errors: 0 % (previous window 0 %)",
+      "name": "production callback errors",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

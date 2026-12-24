@@ -1,0 +1,87 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Customers in Quebec cannot get a delivery price.",
+    "start": "2026-12-09T19:30:00Z",
+    "end": "2026-12-09T19:35:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-09T19:31:32.041000Z",
+      "summary": "GetQuote fr-CA failed in 41 ms",
+      "name": "GetQuote fr-CA",
+      "trace_id": "2fd4f3085ef11e5530264423b096c1d3",
+      "duration_ms": 41,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "shipping",
+      "timestamp": "2026-12-09T19:31:32.072000Z",
+      "summary": "region table v8 missing key fr-CA; currency format exception",
+      "error": true,
+      "trace_id": "2fd4f3085ef11e5530264423b096c1d3"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T19:31:32Z",
+      "summary": "Estimate failed in 126 ms",
+      "name": "Estimate",
+      "trace_id": "2fd4f3085ef11e5530264423b096c1d3",
+      "duration_ms": 126,
+      "error": true
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-09T19:31:44.033000Z",
+      "summary": "GetQuote en-CA completed in 72 ms",
+      "name": "GetQuote en-CA",
+      "trace_id": "679e2990a4075b1e4ccd87e81aeafbf4",
+      "duration_ms": 72,
+      "error": false,
+      "parent_id": "T4"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T19:31:44Z",
+      "summary": "Estimate completed in 141 ms",
+      "name": "Estimate",
+      "trace_id": "679e2990a4075b1e4ccd87e81aeafbf4",
+      "duration_ms": 141,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-09T19:35:00Z",
+      "summary": "fr-CA quote failures: 100 % (previous window 0 %)",
+      "name": "fr-CA quote failures",
+      "baseline": 0,
+      "value": 100,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-09T19:35:00Z",
+      "summary": "en-CA quote failures: 0 % (previous window 0 %)",
+      "name": "en-CA quote failures",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

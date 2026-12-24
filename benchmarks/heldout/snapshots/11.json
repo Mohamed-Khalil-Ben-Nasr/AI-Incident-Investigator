@@ -1,0 +1,87 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Support received two reports of orders spinning on the last step.",
+    "start": "2026-12-09T14:45:00Z",
+    "end": "2026-12-09T14:50:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T14:45:47.044000Z",
+      "summary": "Charge completed in 53 ms",
+      "name": "Charge",
+      "trace_id": "0ab05dff9cfa1f794b0345976e419f18",
+      "duration_ms": 53,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T14:45:47Z",
+      "summary": "PlaceOrder completed in 118 ms",
+      "name": "PlaceOrder",
+      "trace_id": "0ab05dff9cfa1f794b0345976e419f18",
+      "duration_ms": 118,
+      "error": false
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T14:47:23.043000Z",
+      "summary": "Charge completed in 58 ms",
+      "name": "Charge",
+      "trace_id": "be85b4ab6628e571df847e7df2d471fb",
+      "duration_ms": 58,
+      "error": false,
+      "parent_id": "T3"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-09T14:47:23.118000Z",
+      "summary": "Order confirmed",
+      "error": false,
+      "trace_id": "be85b4ab6628e571df847e7df2d471fb"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T14:47:23Z",
+      "summary": "PlaceOrder completed in 130 ms",
+      "name": "PlaceOrder",
+      "trace_id": "be85b4ab6628e571df847e7df2d471fb",
+      "duration_ms": 130,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-09T14:50:00Z",
+      "summary": "p99 latency: 341 ms (previous window 350 ms)",
+      "name": "p99 latency",
+      "baseline": 350,
+      "value": 341,
+      "unit": "ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-09T14:50:00Z",
+      "summary": "failed orders: 0 % (previous window 0 %)",
+      "name": "failed orders",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

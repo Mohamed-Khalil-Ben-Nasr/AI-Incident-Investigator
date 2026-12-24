@@ -1,0 +1,49 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "The checkout button timed out and the user retried.",
+    "start": "2026-12-09T17:15:00Z",
+    "end": "2026-12-09T17:20:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T17:16:39Z",
+      "summary": "PlaceOrder failed in 2010 ms",
+      "name": "PlaceOrder",
+      "trace_id": "c191f650f82ab6cf5695edb19134f7e8",
+      "duration_ms": 2010,
+      "error": true
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-09T17:16:41.004000Z",
+      "summary": "Deadline elapsed waiting on outstanding RPCs",
+      "error": true,
+      "trace_id": "c191f650f82ab6cf5695edb19134f7e8"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "frontend",
+      "timestamp": "2026-12-09T17:16:41.220000Z",
+      "summary": "Retry button displayed",
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-09T17:20:00Z",
+      "summary": "sampled child spans: 0 spans (previous window 83 spans)",
+      "name": "sampled child spans",
+      "baseline": 83,
+      "value": 0,
+      "unit": "spans"
+    }
+  ]
+}

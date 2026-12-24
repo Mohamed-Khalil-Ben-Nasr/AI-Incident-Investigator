@@ -1,0 +1,64 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Customers report card declines. Does the sample support an infrastructure incident?",
+    "start": "2026-12-09T17:45:00Z",
+    "end": "2026-12-09T17:50:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T17:45:47.012000Z",
+      "summary": "Authorize completed in 157 ms",
+      "name": "Authorize",
+      "trace_id": "70ffe06dc7a78a82459d7674a5a8af6e",
+      "duration_ms": 157,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-09T17:45:47.162000Z",
+      "summary": "Issuer response 05, normal decline returned to caller",
+      "error": false,
+      "trace_id": "70ffe06dc7a78a82459d7674a5a8af6e"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T17:45:47Z",
+      "summary": "PlaceOrder completed in 221 ms",
+      "name": "PlaceOrder",
+      "trace_id": "70ffe06dc7a78a82459d7674a5a8af6e",
+      "duration_ms": 221,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T17:50:00Z",
+      "summary": "decline ratio: 2.3 % (previous window 2.4 %)",
+      "name": "decline ratio",
+      "baseline": 2.4,
+      "value": 2.3,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T17:50:00Z",
+      "summary": "transport failures: 0 % (previous window 0 %)",
+      "name": "transport failures",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

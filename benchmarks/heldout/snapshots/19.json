@@ -1,0 +1,73 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Warehouse reservations have started failing on order placement.",
+    "start": "2026-12-09T16:45:00Z",
+    "end": "2026-12-09T16:50:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "inventory",
+      "timestamp": "2026-12-09T16:48:54.018000Z",
+      "summary": "Reserve failed in 51 ms",
+      "name": "Reserve",
+      "trace_id": "a5e6cba239864bfdcc424ba643eea028",
+      "duration_ms": 51,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "inventory",
+      "timestamp": "2026-12-09T16:48:54.061000Z",
+      "summary": "Database connection rejected: password authentication failed for role reserve-v2",
+      "error": true,
+      "trace_id": "a5e6cba239864bfdcc424ba643eea028"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "inventory",
+      "timestamp": "2026-12-09T16:48:54.066000Z",
+      "summary": "secret version=2026-12-b, rotation complete",
+      "error": false,
+      "trace_id": "a5e6cba239864bfdcc424ba643eea028"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T16:48:54Z",
+      "summary": "PlaceOrder failed in 89 ms",
+      "name": "PlaceOrder",
+      "trace_id": "a5e6cba239864bfdcc424ba643eea028",
+      "duration_ms": 89,
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "inventory",
+      "timestamp": "2026-12-09T16:50:00Z",
+      "summary": "database login errors: 62 attempts/min (previous window 0 attempts/min)",
+      "name": "database login errors",
+      "baseline": 0,
+      "value": 62,
+      "unit": "attempts/min"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "postgres",
+      "timestamp": "2026-12-09T16:50:00Z",
+      "summary": "available connections: 80 slots (previous window 83 slots)",
+      "name": "available connections",
+      "baseline": 83,
+      "value": 80,
+      "unit": "slots"
+    }
+  ]
+}

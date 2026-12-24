@@ -1,0 +1,87 @@
+{
+  "incident": {
+    "service": "recommendation",
+    "symptom": "Personalized offers take several seconds to populate.",
+    "start": "2026-12-09T20:30:00Z",
+    "end": "2026-12-09T20:35:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "redis",
+      "timestamp": "2026-12-09T20:32:34.012000Z",
+      "summary": "GET offers completed in 3 ms",
+      "name": "GET offers",
+      "trace_id": "1c40093f5b2e0dce55114e7a23d46294",
+      "duration_ms": 3,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T20:32:34.019000Z",
+      "summary": "Cache miss for segment. All precomputed entries expired at 09:00 UTC.",
+      "error": false,
+      "trace_id": "1c40093f5b2e0dce55114e7a23d46294"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T20:32:34.021000Z",
+      "summary": "RebuildOfferList completed in 2104 ms",
+      "name": "RebuildOfferList",
+      "trace_id": "1c40093f5b2e0dce55114e7a23d46294",
+      "duration_ms": 2104,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T20:32:34Z",
+      "summary": "GetOffers completed in 2140 ms",
+      "name": "GetOffers",
+      "trace_id": "1c40093f5b2e0dce55114e7a23d46294",
+      "duration_ms": 2140,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T20:35:00Z",
+      "summary": "cache hit ratio: 3 % (previous window 97 %)",
+      "name": "cache hit ratio",
+      "baseline": 97,
+      "value": 3,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T20:35:00Z",
+      "summary": "rebuild requests: 440 jobs/min (previous window 8 jobs/min)",
+      "name": "rebuild requests",
+      "baseline": 8,
+      "value": 440,
+      "unit": "jobs/min"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-09T20:35:00Z",
+      "summary": "command p95: 4 ms (previous window 4 ms)",
+      "name": "command p95",
+      "baseline": 4,
+      "value": 4,
+      "unit": "ms"
+    }
+  ]
+}

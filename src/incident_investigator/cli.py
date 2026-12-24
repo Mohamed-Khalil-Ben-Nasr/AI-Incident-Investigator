@@ -75,6 +75,12 @@ def parser():
             )
             cmd.add_argument("--mode", choices=["rules", "fixed", "single", "multi"])
             cmd.add_argument(
+                "--harness",
+                choices=["openai-agents", "antigravity"],
+                default="openai-agents",
+                help="Agent loop for single or multi mode. Antigravity requires Gemini.",
+            )
+            cmd.add_argument(
                 "--trace", type=Path, help="Write local OpenTelemetry spans as JSON lines"
             )
     return root
@@ -127,7 +133,13 @@ def execute(args):
         "gemini": os.getenv("GEMINI_MODEL", "").strip() or GEMINI_MODEL,
     }.get(args.provider, "")
     model = args.model or default_model
-    config = dict(provider=args.provider, model=model, mode=args.mode, variant=args.variant)
+    config = dict(
+        provider=args.provider,
+        model=model,
+        mode=args.mode,
+        variant=args.variant,
+        harness=args.harness,
+    )
     if args.trace:
         from .tracing import enable
 

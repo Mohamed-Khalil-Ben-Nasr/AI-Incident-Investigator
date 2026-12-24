@@ -1,0 +1,85 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "The shopping basket cannot be submitted when checking availability.",
+    "start": "2026-12-09T15:15:00Z",
+    "end": "2026-12-09T15:20:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "inventory",
+      "timestamp": "2026-12-09T15:16:32.010000Z",
+      "summary": "CheckStock failed in 505 ms",
+      "name": "CheckStock",
+      "trace_id": "9c2c472c7f9d41c817363005893e9af6",
+      "duration_ms": 505,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:16:32.013000Z",
+      "summary": "GetProducts failed in 507 ms",
+      "name": "GetProducts",
+      "trace_id": "9c2c472c7f9d41c817363005893e9af6",
+      "duration_ms": 507,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "inventory",
+      "timestamp": "2026-12-09T15:16:32.514000Z",
+      "summary": "Reservation shard unreachable",
+      "error": true,
+      "trace_id": "9c2c472c7f9d41c817363005893e9af6"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:16:32.519000Z",
+      "summary": "Worker queue admission timed out",
+      "error": true,
+      "trace_id": "9c2c472c7f9d41c817363005893e9af6"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T15:16:32Z",
+      "summary": "ValidateBasket failed in 580 ms",
+      "name": "ValidateBasket",
+      "trace_id": "9c2c472c7f9d41c817363005893e9af6",
+      "duration_ms": 580,
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "inventory",
+      "timestamp": "2026-12-09T15:20:00Z",
+      "summary": "failed lookups: 21 % (previous window 0 %)",
+      "name": "failed lookups",
+      "baseline": 0,
+      "value": 21,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:20:00Z",
+      "summary": "queue wait p95: 500 ms (previous window 10 ms)",
+      "name": "queue wait p95",
+      "baseline": 10,
+      "value": 500,
+      "unit": "ms"
+    }
+  ]
+}

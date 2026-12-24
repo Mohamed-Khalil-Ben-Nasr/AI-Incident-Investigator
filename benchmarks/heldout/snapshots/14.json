@@ -1,0 +1,85 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Some customers see a timeout before their order finishes.",
+    "start": "2026-12-09T15:30:00Z",
+    "end": "2026-12-09T15:35:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "inventory",
+      "timestamp": "2026-12-09T15:31:20.045000Z",
+      "summary": "Reserve failed in 1528 ms",
+      "name": "Reserve",
+      "trace_id": "1ba905110e30d1b4e95f498434cea896",
+      "duration_ms": 1528,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "postgres",
+      "timestamp": "2026-12-09T15:31:20.055000Z",
+      "summary": "UPDATE stock failed in 1501 ms",
+      "name": "UPDATE stock",
+      "trace_id": "1ba905110e30d1b4e95f498434cea896",
+      "duration_ms": 1501,
+      "error": true,
+      "parent_id": "T2"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T15:31:20Z",
+      "summary": "PlaceOrder failed in 1594 ms",
+      "name": "PlaceOrder",
+      "trace_id": "1ba905110e30d1b4e95f498434cea896",
+      "duration_ms": 1594,
+      "error": true
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "postgres",
+      "timestamp": "2026-12-09T15:31:21.555000Z",
+      "summary": "SQLSTATE 55P03: canceling statement due to lock timeout; waiting for transaction 482",
+      "error": true,
+      "trace_id": "1ba905110e30d1b4e95f498434cea896"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "inventory",
+      "timestamp": "2026-12-09T15:31:21.561000Z",
+      "summary": "Stock update aborted by database",
+      "error": true,
+      "trace_id": "1ba905110e30d1b4e95f498434cea896"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "postgres",
+      "timestamp": "2026-12-09T15:35:00Z",
+      "summary": "blocked sessions: 28 sessions (previous window 0 sessions)",
+      "name": "blocked sessions",
+      "baseline": 0,
+      "value": 28,
+      "unit": "sessions"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "inventory",
+      "timestamp": "2026-12-09T15:35:00Z",
+      "summary": "available connection slots: 6 slots (previous window 7 slots)",
+      "name": "available connection slots",
+      "baseline": 7,
+      "value": 6,
+      "unit": "slots"
+    }
+  ]
+}

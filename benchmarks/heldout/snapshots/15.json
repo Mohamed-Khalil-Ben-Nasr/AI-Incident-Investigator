@@ -1,0 +1,97 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "Product details are missing for some newly listed items.",
+    "start": "2026-12-09T15:45:00Z",
+    "end": "2026-12-09T15:50:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:47:00.005000Z",
+      "summary": "GetProduct failed in 70 ms",
+      "name": "GetProduct",
+      "trace_id": "5ea112608d03ab1c09de080e1c0c6319",
+      "duration_ms": 70,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "postgres",
+      "timestamp": "2026-12-09T15:47:00.015000Z",
+      "summary": "SELECT item completed in 18 ms",
+      "name": "SELECT item",
+      "trace_id": "5ea112608d03ab1c09de080e1c0c6319",
+      "duration_ms": 18,
+      "error": false,
+      "parent_id": "T2"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:47:00.049000Z",
+      "summary": "rev 31: JSON decode error on item.color: got object, expected string",
+      "error": true,
+      "trace_id": "5ea112608d03ab1c09de080e1c0c6319"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T15:47:00Z",
+      "summary": "GET /product failed in 90 ms",
+      "name": "GET /product",
+      "trace_id": "5ea112608d03ab1c09de080e1c0c6319",
+      "duration_ms": 90,
+      "error": true
+    },
+    {
+      "id": "T5",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:47:25.010000Z",
+      "summary": "GetProduct completed in 58 ms",
+      "name": "GetProduct",
+      "trace_id": "81b165625e9b8a1d72f95f884f6a6eb5",
+      "duration_ms": 58,
+      "error": false,
+      "parent_id": "T4"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:47:25.063000Z",
+      "summary": "rev 30: same item loaded with object decoder",
+      "error": false,
+      "trace_id": "81b165625e9b8a1d72f95f884f6a6eb5"
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T15:47:25Z",
+      "summary": "GET /product completed in 89 ms",
+      "name": "GET /product",
+      "trace_id": "81b165625e9b8a1d72f95f884f6a6eb5",
+      "duration_ms": 89,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T15:50:00Z",
+      "summary": "revision 31 decode failures: 14 % (previous window 0 %)",
+      "name": "revision 31 decode failures",
+      "baseline": 0,
+      "value": 14,
+      "unit": "%"
+    }
+  ]
+}

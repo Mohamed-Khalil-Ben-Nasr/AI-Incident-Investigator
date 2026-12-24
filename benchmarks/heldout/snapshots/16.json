@@ -1,0 +1,72 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Only EU users report slow checkout. Is a dependency unhealthy?",
+    "start": "2026-12-09T16:00:00Z",
+    "end": "2026-12-09T16:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T16:02:07.020000Z",
+      "summary": "Charge eu completed in 112 ms",
+      "name": "Charge eu",
+      "trace_id": "8f79378c007f065bba15ac6a35978655",
+      "duration_ms": 112,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-09T16:02:07.159000Z",
+      "summary": "eu-west order completed",
+      "error": false,
+      "trace_id": "8f79378c007f065bba15ac6a35978655"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T16:02:07Z",
+      "summary": "PlaceOrder eu completed in 200 ms",
+      "name": "PlaceOrder eu",
+      "trace_id": "8f79378c007f065bba15ac6a35978655",
+      "duration_ms": 200,
+      "error": false
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-09T16:02:58Z",
+      "summary": "us-west acquirer returned 504",
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T16:05:00Z",
+      "summary": "us-west p99: 2300 ms (previous window 120 ms)",
+      "name": "us-west p99",
+      "baseline": 120,
+      "value": 2300,
+      "unit": "ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-09T16:05:00Z",
+      "summary": "eu-west p99: 328 ms (previous window 320 ms)",
+      "name": "eu-west p99",
+      "baseline": 320,
+      "value": 328,
+      "unit": "ms"
+    }
+  ]
+}

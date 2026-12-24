@@ -1,0 +1,72 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "The new prices show correctly at checkout but old prices appear on product pages.",
+    "start": "2026-12-09T20:15:00Z",
+    "end": "2026-12-09T20:20:00Z"
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T20:16:15.400000Z",
+      "summary": "GET /product completed in 89 ms",
+      "name": "GET /product",
+      "trace_id": "873592c2a815fb9a5c5394548f429f54",
+      "duration_ms": 89,
+      "error": false
+    },
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T20:16:15.408000Z",
+      "summary": "GetProduct completed in 59 ms",
+      "name": "GetProduct",
+      "trace_id": "873592c2a815fb9a5c5394548f429f54",
+      "duration_ms": 59,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T20:16:15.425000Z",
+      "summary": "Serving cached price version 712; required version 718",
+      "error": false,
+      "trace_id": "873592c2a815fb9a5c5394548f429f54"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T20:16:15.520000Z",
+      "summary": "Price consumer suspended: offset commit failed on partition 3",
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T20:20:00Z",
+      "summary": "price consumer lag: 1820 messages (previous window 0 messages)",
+      "name": "price consumer lag",
+      "baseline": 0,
+      "value": 1820,
+      "unit": "messages"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "frontend",
+      "timestamp": "2026-12-09T20:20:00Z",
+      "summary": "render p95: 14 ms (previous window 17 ms)",
+      "name": "render p95",
+      "baseline": 17,
+      "value": 14,
+      "unit": "ms"
+    }
+  ]
+}

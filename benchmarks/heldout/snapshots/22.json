@@ -1,0 +1,83 @@
+{
+  "incident": {
+    "service": "cart",
+    "symptom": "Saved baskets suddenly reset during edits.",
+    "start": "2026-12-09T17:30:00Z",
+    "end": "2026-12-09T17:35:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "redis",
+      "timestamp": "2026-12-09T17:34:02.008000Z",
+      "summary": "GET basket completed in 4 ms",
+      "name": "GET basket",
+      "trace_id": "d1c727d827175e866abcce2e4a15f568",
+      "duration_ms": 4,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "cart",
+      "timestamp": "2026-12-09T17:34:02.065000Z",
+      "summary": "Allocation failed: heap out of memory in mergeBasket",
+      "error": true,
+      "trace_id": "d1c727d827175e866abcce2e4a15f568"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "cart",
+      "timestamp": "2026-12-09T17:34:02.790000Z",
+      "summary": "Worker restarted, previous exit reason OOMKilled",
+      "error": false
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "cart",
+      "timestamp": "2026-12-09T17:34:02Z",
+      "summary": "UpdateItem failed in 72 ms",
+      "name": "UpdateItem",
+      "trace_id": "d1c727d827175e866abcce2e4a15f568",
+      "duration_ms": 72,
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-09T17:35:00Z",
+      "summary": "resident memory: 1023 MiB (previous window 329 MiB)",
+      "name": "resident memory",
+      "baseline": 329,
+      "value": 1023,
+      "unit": "MiB"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-09T17:35:00Z",
+      "summary": "restart count: 5 restarts (previous window 0 restarts)",
+      "name": "restart count",
+      "baseline": 0,
+      "value": 5,
+      "unit": "restarts"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-09T17:35:00Z",
+      "summary": "read p95: 4 ms (previous window 4 ms)",
+      "name": "read p95",
+      "baseline": 4,
+      "value": 4,
+      "unit": "ms"
+    }
+  ]
+}

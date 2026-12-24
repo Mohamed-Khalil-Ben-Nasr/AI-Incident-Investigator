@@ -1,0 +1,76 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "The order preview loads, but selecting delivery often stalls.",
+    "start": "2026-12-09T17:00:00Z",
+    "end": "2026-12-09T17:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-09T17:01:01.028000Z",
+      "summary": "GetQuote completed in 1196 ms",
+      "name": "GetQuote",
+      "trace_id": "ea8db51a621e5c156c0026ec3eb85fc8",
+      "duration_ms": 1196,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T17:01:01Z",
+      "summary": "PreviewDelivery completed in 1242 ms",
+      "name": "PreviewDelivery",
+      "trace_id": "ea8db51a621e5c156c0026ec3eb85fc8",
+      "duration_ms": 1242,
+      "error": false
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "shipping",
+      "timestamp": "2026-12-09T17:01:02.156000Z",
+      "summary": "HTTP client pool wait exceeded 1s before acquiring a socket",
+      "error": true,
+      "trace_id": "ea8db51a621e5c156c0026ec3eb85fc8"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-09T17:01:02.159000Z",
+      "summary": "carrier HTTP completed in 52 ms",
+      "name": "carrier HTTP",
+      "trace_id": "ea8db51a621e5c156c0026ec3eb85fc8",
+      "duration_ms": 52,
+      "error": false,
+      "parent_id": "T2"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-09T17:05:00Z",
+      "summary": "carrier round trip p95: 52 ms (previous window 49 ms)",
+      "name": "carrier round trip p95",
+      "baseline": 49,
+      "value": 52,
+      "unit": "ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-09T17:05:00Z",
+      "summary": "pool acquire p95: 1123 ms (previous window 2 ms)",
+      "name": "pool acquire p95",
+      "baseline": 2,
+      "value": 1123,
+      "unit": "ms"
+    }
+  ]
+}

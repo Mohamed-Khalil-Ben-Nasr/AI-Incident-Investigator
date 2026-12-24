@@ -1,0 +1,87 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "The category page is slow even for returning visitors.",
+    "start": "2026-12-09T18:45:00Z",
+    "end": "2026-12-09T18:50:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T18:46:22.016000Z",
+      "summary": "ListProducts completed in 1814 ms",
+      "name": "ListProducts",
+      "trace_id": "160bc735155820a1ff5647d0664012fe",
+      "duration_ms": 1814,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "redis",
+      "timestamp": "2026-12-09T18:46:22.030000Z",
+      "summary": "GET product-list completed in 5 ms",
+      "name": "GET product-list",
+      "trace_id": "160bc735155820a1ff5647d0664012fe",
+      "duration_ms": 5,
+      "error": false,
+      "parent_id": "T2"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T18:46:22Z",
+      "summary": "GET /category completed in 1864 ms",
+      "name": "GET /category",
+      "trace_id": "160bc735155820a1ff5647d0664012fe",
+      "duration_ms": 1864,
+      "error": false
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T18:46:23.810000Z",
+      "summary": "Serialization CPU budget exceeded while formatting product response",
+      "error": true,
+      "trace_id": "160bc735155820a1ff5647d0664012fe"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T18:50:00Z",
+      "summary": "container throttled time: 88 % (previous window 1 %)",
+      "name": "container throttled time",
+      "baseline": 1,
+      "value": 88,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T18:50:00Z",
+      "summary": "serialization p95: 1791 ms (previous window 34 ms)",
+      "name": "serialization p95",
+      "baseline": 34,
+      "value": 1791,
+      "unit": "ms"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-09T18:50:00Z",
+      "summary": "command p95: 5 ms (previous window 6 ms)",
+      "name": "command p95",
+      "baseline": 6,
+      "value": 5,
+      "unit": "ms"
+    }
+  ]
+}

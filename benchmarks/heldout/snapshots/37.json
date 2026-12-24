@@ -1,0 +1,86 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "The team is investigating intermittent API delays.",
+    "start": "2026-12-09T21:15:00Z",
+    "end": "2026-12-09T21:20:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T21:15:22.015000Z",
+      "summary": "Search completed in 112 ms",
+      "name": "Search",
+      "trace_id": "663f8d1e405e6f982f3e366d9effdaa6",
+      "duration_ms": 112,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T21:15:22Z",
+      "summary": "GET /search completed in 330 ms",
+      "name": "GET /search",
+      "trace_id": "663f8d1e405e6f982f3e366d9effdaa6",
+      "duration_ms": 330,
+      "error": false
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "shipping",
+      "timestamp": "2026-12-09T21:17:08Z",
+      "summary": "Backfill is using the background worker pool",
+      "error": false
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T21:18:57.012000Z",
+      "summary": "Search completed in 121 ms",
+      "name": "Search",
+      "trace_id": "48810cc17c14b95512550ad72380e2a3",
+      "duration_ms": 121,
+      "error": false,
+      "parent_id": "T3"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T21:18:57Z",
+      "summary": "GET /search completed in 313 ms",
+      "name": "GET /search",
+      "trace_id": "48810cc17c14b95512550ad72380e2a3",
+      "duration_ms": 313,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "frontend",
+      "timestamp": "2026-12-09T21:20:00Z",
+      "summary": "search latency p95: 330 ms (previous window 335 ms)",
+      "name": "search latency p95",
+      "baseline": 335,
+      "value": 330,
+      "unit": "ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-09T21:20:00Z",
+      "summary": "worker CPU: 93 % (previous window 20 %)",
+      "name": "worker CPU",
+      "baseline": 20,
+      "value": 93,
+      "unit": "%"
+    }
+  ]
+}

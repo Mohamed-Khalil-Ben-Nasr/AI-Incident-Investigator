@@ -10,6 +10,8 @@ uv run investigator run examples/incidents/01.json --provider openai --mode mult
 
 ## Gemini free-tier setup
 
+For the OpenAI Agents SDK and Google Antigravity comparison, follow the [harness experiment](harnesses.md) after configuring the key. The eight-case commands below use the default OpenAI Agents SDK.
+
 1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
 2. Use a project on the Free tier. This app cannot determine your billing tier or enforce a free-only Google account. Do not enable billing for free-tier experiments.
 3. Add these entries to your ignored `.env`:
@@ -94,7 +96,7 @@ Each specialist returns observations, evidence IDs and uncertainties. The lead r
 
 ## Follow a run through the code
 
-1. [The orchestrator](../src/incident_investigator/agents/__init__.py) chooses the direct API or the Agents SDK. A task group runs the specialists concurrently and cancels outstanding work if a sibling fails.
+1. [The orchestrator](../src/incident_investigator/agents/__init__.py) uses the direct API in fixed mode. For single and multi it chooses OpenAI Agents by default or [Antigravity](../src/incident_investigator/agents/antigravity.py) with `--provider gemini --harness antigravity`. A task group runs the specialists concurrently and cancels outstanding work if a sibling fails.
 2. Every SDK role opens a separate stdio MCP session. The first turn requires a tool call. Subsequent turns can select another tool or return a structured result. The server enforces a [shared call budget](../src/incident_investigator/tools.py).
 3. The lead and fixed baseline return the same [Diagnosis](../src/incident_investigator/models.py). A valid schema alone cannot verify the cause. Review the cited observations, alternatives and next checks. Missing or conflicting evidence should produce an inconclusive report.
 4. Compare reported input tokens, output tokens and model requests across roles. One model turn can include many tokens. The multi-agent configuration allows more turns, so compare total usage and time alongside accuracy. Request counts exclude transport retries.

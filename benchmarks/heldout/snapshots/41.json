@@ -1,0 +1,85 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "The expedited delivery option vanishes at peak traffic.",
+    "start": "2026-12-09T22:15:00Z",
+    "end": "2026-12-09T22:20:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-09T22:17:01.015000Z",
+      "summary": "QuoteStandard completed in 87 ms",
+      "name": "QuoteStandard",
+      "trace_id": "db6b48b72d05b091effd5d4f3a3bf465",
+      "duration_ms": 87,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "shipping",
+      "timestamp": "2026-12-09T22:17:01.017000Z",
+      "summary": "QuoteExpress failed in 723 ms",
+      "name": "QuoteExpress",
+      "trace_id": "db6b48b72d05b091effd5d4f3a3bf465",
+      "duration_ms": 723,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "shipping",
+      "timestamp": "2026-12-09T22:17:01.734000Z",
+      "summary": "Express carrier HTTP client: deadline expired after two attempts",
+      "error": true,
+      "trace_id": "db6b48b72d05b091effd5d4f3a3bf465"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-09T22:17:01.751000Z",
+      "summary": "Offering standard delivery only",
+      "error": false,
+      "trace_id": "db6b48b72d05b091effd5d4f3a3bf465"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T22:17:01Z",
+      "summary": "ListDeliveryOptions completed in 765 ms",
+      "name": "ListDeliveryOptions",
+      "trace_id": "db6b48b72d05b091effd5d4f3a3bf465",
+      "duration_ms": 765,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-09T22:20:00Z",
+      "summary": "express carrier timeouts: 19 % (previous window 0 %)",
+      "name": "express carrier timeouts",
+      "baseline": 0,
+      "value": 19,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "shipping",
+      "timestamp": "2026-12-09T22:20:00Z",
+      "summary": "standard carrier timeouts: 0 % (previous window 0 %)",
+      "name": "standard carrier timeouts",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

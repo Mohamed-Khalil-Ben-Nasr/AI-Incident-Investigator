@@ -95,3 +95,13 @@
 
 - Integrated six diagrams and implementation lessons into the checkout walkthrough, including capture order, API validation, ranking, MCP, specialist coordination, scoring and self-tracing.
 - Six Mermaid definitions parsed and 31 local links resolved. FastAPI rules replay identified payment on captured 09 and returned inconclusive on synthetic 07. Local CLI trace showed 17 get_trace results and three search_knowledge passages. No new model calls or scripted SDK test run. GitHub visual rendering unchecked.
+
+## Controlled harness comparison
+
+- Added the optional Google Antigravity SDK alongside OpenAI Agents. A local adapter restricts the model to the assigned evidence tools and structured finish. Both harnesses use the same Gemini model, endpoint, 4,096-token output cap, role definitions and Pinecone hybrid retrieval.
+- Added 32 synthetic incidents (20 with a likely cause and 12 inconclusive). The original eight synthetic incidents and the captured Demo incident remain separate. The new runner rotates the order, saves each outcome and counts invalid reports as misses.
+- Three scripted model tests exercised real Antigravity and MCP processes, including a rate-limit stop. Four offline runner tests passed. With billing confirmed off, started the separate 128-investigation live comparison. No scores claimed from scripted tests.
+- Verified 66 offline tests with loopback access for real SDK and MCP processes and scripted model replies. The last-turn test forced a report and the validator rejected an invented log citation. Added CI coverage for the optional SDK on Python 3.13. Hosted CI has not run here.
+- Deterministic local rules matched 28/32, including 11/12 inconclusive labels. Stored the aggregate in benchmarks/results/rules-heldout.json. No tuning on these cases.
+- The first live single-agent pair completed on case 10. Antigravity matched service and status, OpenAI Agents missed, both cited a labeled signal and made seven Gemini requests each. One pair is insufficient to infer a general advantage. The README and docs/harnesses.md describe the controls and data split.
+- Added paired outcome counts to the aggregate, a regression test for different mistakes hidden by equal scores, and a guard against two overlapping requests reserving the final turn. This defensive check in source leaves the sequential protocol unchanged. All 68 offline tests passed against source, Ruff lint and format passed, seven Mermaid definitions parsed and 74 local links resolved. The GitHub rendering has not been visually checked.

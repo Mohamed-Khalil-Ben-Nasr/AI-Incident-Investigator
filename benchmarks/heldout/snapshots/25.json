@@ -1,0 +1,73 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Only stored-card orders fail after yesterday\u2019s release.",
+    "start": "2026-12-09T18:15:00Z",
+    "end": "2026-12-09T18:20:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T18:18:46.056000Z",
+      "summary": "ChargeStored failed in 227 ms",
+      "name": "ChargeStored",
+      "trace_id": "1e3e4d590bc220d875062e2a5bd9afe2",
+      "duration_ms": 227,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-09T18:18:46.275000Z",
+      "summary": "vault TLS handshake: certificate verify failed: local trust bundle has no issuer for new chain",
+      "error": true,
+      "trace_id": "1e3e4d590bc220d875062e2a5bd9afe2"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-09T18:18:46.289000Z",
+      "summary": "Stored charge unavailable",
+      "error": true,
+      "trace_id": "1e3e4d590bc220d875062e2a5bd9afe2"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T18:18:46Z",
+      "summary": "PlaceOrder failed in 336 ms",
+      "name": "PlaceOrder",
+      "trace_id": "1e3e4d590bc220d875062e2a5bd9afe2",
+      "duration_ms": 336,
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T18:20:00Z",
+      "summary": "vault certificate errors: 81 errors/min (previous window 0 errors/min)",
+      "name": "vault certificate errors",
+      "baseline": 0,
+      "value": 81,
+      "unit": "errors/min"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T18:20:00Z",
+      "summary": "one-time charge success: 99.9 % (previous window 99.9 %)",
+      "name": "one-time charge success",
+      "baseline": 99.9,
+      "value": 99.9,
+      "unit": "%"
+    }
+  ]
+}

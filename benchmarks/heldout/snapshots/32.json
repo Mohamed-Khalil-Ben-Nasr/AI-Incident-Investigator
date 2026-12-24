@@ -1,0 +1,75 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Checkout timeouts cluster around the morning payment batch.",
+    "start": "2026-12-09T20:00:00Z",
+    "end": "2026-12-09T20:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T20:03:43.082000Z",
+      "summary": "Charge failed in 2003 ms",
+      "name": "Charge",
+      "trace_id": "15f3ae9257d3a2008b84c0d10e5ca731",
+      "duration_ms": 2003,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T20:03:43Z",
+      "summary": "PlaceOrder failed in 2113 ms",
+      "name": "PlaceOrder",
+      "trace_id": "15f3ae9257d3a2008b84c0d10e5ca731",
+      "duration_ms": 2113,
+      "error": true
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "payment",
+      "timestamp": "2026-12-09T20:03:45.083000Z",
+      "summary": "Pool timeout waiting for ledger connection. 40 checked out, 0 idle.",
+      "error": true,
+      "trace_id": "15f3ae9257d3a2008b84c0d10e5ca731"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T20:05:00Z",
+      "summary": "pool acquire p95: 1998 ms (previous window 3 ms)",
+      "name": "pool acquire p95",
+      "baseline": 3,
+      "value": 1998,
+      "unit": "ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "postgres",
+      "timestamp": "2026-12-09T20:05:00Z",
+      "summary": "query p95: 11 ms (previous window 13 ms)",
+      "name": "query p95",
+      "baseline": 13,
+      "value": 11,
+      "unit": "ms"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "postgres",
+      "timestamp": "2026-12-09T20:05:00Z",
+      "summary": "active sessions: 69 sessions (previous window 64 sessions)",
+      "name": "active sessions",
+      "baseline": 64,
+      "value": 69,
+      "unit": "sessions"
+    }
+  ]
+}

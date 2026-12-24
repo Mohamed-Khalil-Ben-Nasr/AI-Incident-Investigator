@@ -1,0 +1,85 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "Some product pages load without suggested bundles.",
+    "start": "2026-12-09T21:30:00Z",
+    "end": "2026-12-09T21:35:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T21:32:59.003000Z",
+      "summary": "GetProduct completed in 61 ms",
+      "name": "GetProduct",
+      "trace_id": "923d10a639234861f906cb937dd09abf",
+      "duration_ms": 61,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T21:32:59.005000Z",
+      "summary": "GetBundles failed in 38 ms",
+      "name": "GetBundles",
+      "trace_id": "923d10a639234861f906cb937dd09abf",
+      "duration_ms": 38,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T21:32:59.035000Z",
+      "summary": "Local per-tenant request quota exceeded: HTTP 429. limit=50/s",
+      "error": true,
+      "trace_id": "923d10a639234861f906cb937dd09abf"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "frontend",
+      "timestamp": "2026-12-09T21:32:59.080000Z",
+      "summary": "Rendered product without bundle section",
+      "error": false,
+      "trace_id": "923d10a639234861f906cb937dd09abf"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T21:32:59Z",
+      "summary": "GET /product completed in 92 ms",
+      "name": "GET /product",
+      "trace_id": "923d10a639234861f906cb937dd09abf",
+      "duration_ms": 92,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T21:35:00Z",
+      "summary": "rejected bundle requests: 27 % (previous window 0 %)",
+      "name": "rejected bundle requests",
+      "baseline": 0,
+      "value": 27,
+      "unit": "%"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "product-catalog",
+      "timestamp": "2026-12-09T21:35:00Z",
+      "summary": "failure ratio: 0 % (previous window 0 %)",
+      "name": "failure ratio",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

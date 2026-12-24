@@ -1,0 +1,96 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "A few order submissions fail immediately after the address step.",
+    "start": "2026-12-09T14:30:00Z",
+    "end": "2026-12-09T14:35:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "cart",
+      "timestamp": "2026-12-09T14:31:50.004000Z",
+      "summary": "FreezeCart failed in 47 ms",
+      "name": "FreezeCart",
+      "trace_id": "ca0d3fe55b9637328a4dad4a381147ed",
+      "duration_ms": 47,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "redis",
+      "timestamp": "2026-12-09T14:31:50.031000Z",
+      "summary": "SET cart:lock failed in 3 ms",
+      "name": "SET cart:lock",
+      "trace_id": "ca0d3fe55b9637328a4dad4a381147ed",
+      "duration_ms": 3,
+      "error": true,
+      "parent_id": "T2"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "redis",
+      "timestamp": "2026-12-09T14:31:50.033000Z",
+      "summary": "OOM command not allowed when used memory exceeds maxmemory; policy noeviction",
+      "error": true,
+      "trace_id": "ca0d3fe55b9637328a4dad4a381147ed"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "cart",
+      "timestamp": "2026-12-09T14:31:50.039000Z",
+      "summary": "Could not obtain redis lock for submission",
+      "error": true,
+      "trace_id": "ca0d3fe55b9637328a4dad4a381147ed"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T14:31:50Z",
+      "summary": "PlaceOrder failed in 76 ms",
+      "name": "PlaceOrder",
+      "trace_id": "ca0d3fe55b9637328a4dad4a381147ed",
+      "duration_ms": 76,
+      "error": true
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-09T14:35:00Z",
+      "summary": "rejected writes: 145 ops/min (previous window 0 ops/min)",
+      "name": "rejected writes",
+      "baseline": 0,
+      "value": 145,
+      "unit": "ops/min"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-09T14:35:00Z",
+      "summary": "failed orders: 7 % (previous window 0 %)",
+      "name": "failed orders",
+      "baseline": 0,
+      "value": 7,
+      "unit": "%"
+    },
+    {
+      "id": "M3",
+      "kind": "metric",
+      "service": "cart",
+      "timestamp": "2026-12-09T14:35:00Z",
+      "summary": "heap utilization: 46 % (previous window 44 %)",
+      "name": "heap utilization",
+      "baseline": 44,
+      "value": 46,
+      "unit": "%"
+    }
+  ]
+}

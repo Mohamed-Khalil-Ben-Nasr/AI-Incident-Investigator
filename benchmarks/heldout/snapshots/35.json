@@ -1,0 +1,73 @@
+{
+  "incident": {
+    "service": "checkout",
+    "symptom": "Submitting an order pauses for a second before confirmation.",
+    "start": "2026-12-09T20:45:00Z",
+    "end": "2026-12-09T20:50:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "payment",
+      "timestamp": "2026-12-09T20:45:56.031000Z",
+      "summary": "Charge completed in 168 ms",
+      "name": "Charge",
+      "trace_id": "99803b1c3643beb7eaed4d35890e1b54",
+      "duration_ms": 168,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-09T20:45:56.208000Z",
+      "summary": "Starting full garbage collection",
+      "error": false,
+      "trace_id": "99803b1c3643beb7eaed4d35890e1b54"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "checkout",
+      "timestamp": "2026-12-09T20:45:56Z",
+      "summary": "PlaceOrder completed in 1357 ms",
+      "name": "PlaceOrder",
+      "trace_id": "99803b1c3643beb7eaed4d35890e1b54",
+      "duration_ms": 1357,
+      "error": false
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "checkout",
+      "timestamp": "2026-12-09T20:45:57.308000Z",
+      "summary": "Stop-the-world GC pause 1100 ms exceeded warning threshold",
+      "error": true,
+      "trace_id": "99803b1c3643beb7eaed4d35890e1b54"
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "checkout",
+      "timestamp": "2026-12-09T20:50:00Z",
+      "summary": "GC pause p99: 1140 ms (previous window 20 ms)",
+      "name": "GC pause p99",
+      "baseline": 20,
+      "value": 1140,
+      "unit": "ms"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "payment",
+      "timestamp": "2026-12-09T20:50:00Z",
+      "summary": "authorization p95: 172 ms (previous window 162 ms)",
+      "name": "authorization p95",
+      "baseline": 162,
+      "value": 172,
+      "unit": "ms"
+    }
+  ]
+}

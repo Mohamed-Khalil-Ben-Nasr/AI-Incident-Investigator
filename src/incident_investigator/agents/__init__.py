@@ -9,7 +9,9 @@ import sys
 import httpx
 from openai import AsyncOpenAI
 from opentelemetry import trace
+from pydantic import ValidationError
 
+from incident_investigator.engine import InvalidReportError
 from incident_investigator.models import Diagnosis, Incident
 
 from .roles import INSTRUCTIONS, REPORT, SPECIALISTS, Finding, Role, lead
@@ -197,11 +199,22 @@ async def investigate(
     model: str,
     server_args: list[str],
     context: list[dict],
+    *,
+    harness: str = "openai-agents",
 ) -> tuple[Diagnosis, dict]:
     """Keep each specialist's context separate and account for every model turn."""
     if provider not in {"openai", "gemini"} or mode not in {"fixed", "single", "multi"}:
         raise ValueError("Choose openai or gemini and fixed, single or multi mode.")
     gemini = provider == "gemini"
+    if harness == "antigravity":
+        if not gemini or mode == "fixed":
+            raise ValueError("Antigravity requires Gemini in single or multi mode.")
+        try:
+            from .antigravity import delegate
+        except ImportError:
+            raise ValueError("Install Antigravity with uv sync --extra antigravity.") from None
+    elif harness != "openai-agents":
+        raise ValueError("Unknown agent harness.")
     key_name = "GEMINI_API_KEY" if gemini else "OPENAI_API_KEY"
     if not model.strip() or not os.getenv(key_name, "").strip():
         raise ValueError(f"Set {key_name} and supply a {provider} model ID.")
@@ -217,7 +230,9 @@ async def investigate(
         ) as span:
             prompt = json.dumps(packet)
             try:
-                if role:
+                if role and harness == "antigravity":
+                    result, stats = await delegate(client, model, role, server_args, prompt)
+                elif role:
                     result, stats = await _delegate(
                         client, model, role, server_args, prompt, gemini=gemini
                     )
@@ -271,6 +286,13 @@ async def investigate(
         # A raw API error can include rejected evidence, prompt text or credentials.
         while isinstance(error, ExceptionGroup):
             error = error.exceptions[0]
+        if isinstance(error, InvalidReportError):
+            raise InvalidReportError("The agent failed to produce a valid report.") from None
+        if gemini and mode != "fixed":
+            from agents import MaxTurnsExceeded
+
+            if isinstance(error, (ValidationError, MaxTurnsExceeded)):
+                raise InvalidReportError("The agent failed to produce a valid report.") from None
         # Keep the transport phase (for example ReadTimeout versus ConnectTimeout)
         # without exposing exception messages, request headers or provider bodies.
         kinds = []

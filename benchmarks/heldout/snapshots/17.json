@@ -1,0 +1,73 @@
+{
+  "incident": {
+    "service": "frontend",
+    "symptom": "Related items disappear from the product page.",
+    "start": "2026-12-09T16:15:00Z",
+    "end": "2026-12-09T16:20:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T16:19:12.024000Z",
+      "summary": "GetRelated failed in 450 ms",
+      "name": "GetRelated",
+      "trace_id": "e28baf0fdf8867bb6b813d76074ac55c",
+      "duration_ms": 450,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T16:19:12.460000Z",
+      "summary": "lookup feature-cache.internal: no such host on 10.0.0.53",
+      "error": true,
+      "trace_id": "e28baf0fdf8867bb6b813d76074ac55c"
+    },
+    {
+      "id": "L2",
+      "kind": "log",
+      "service": "frontend",
+      "timestamp": "2026-12-09T16:19:12.489000Z",
+      "summary": "Continuing without related products",
+      "error": false,
+      "trace_id": "e28baf0fdf8867bb6b813d76074ac55c"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "frontend",
+      "timestamp": "2026-12-09T16:19:12Z",
+      "summary": "GET /product completed in 502 ms",
+      "name": "GET /product",
+      "trace_id": "e28baf0fdf8867bb6b813d76074ac55c",
+      "duration_ms": 502,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "recommendation",
+      "timestamp": "2026-12-09T16:20:00Z",
+      "summary": "resolver failures: 211 queries/min (previous window 0 queries/min)",
+      "name": "resolver failures",
+      "baseline": 0,
+      "value": 211,
+      "unit": "queries/min"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "frontend",
+      "timestamp": "2026-12-09T16:20:00Z",
+      "summary": "5xx rate: 0 % (previous window 0 %)",
+      "name": "5xx rate",
+      "baseline": 0,
+      "value": 0,
+      "unit": "%"
+    }
+  ]
+}

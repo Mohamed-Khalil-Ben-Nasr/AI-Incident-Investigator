@@ -1,0 +1,76 @@
+{
+  "incident": {
+    "service": "inventory",
+    "symptom": "Stock updates arrive late on the storefront.",
+    "start": "2026-12-09T19:00:00Z",
+    "end": "2026-12-09T19:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "postgres",
+      "timestamp": "2026-12-09T19:01:24.004000Z",
+      "summary": "SELECT balance completed in 11 ms",
+      "name": "SELECT balance",
+      "trace_id": "c5786638900b69259707c703c166fd45",
+      "duration_ms": 11,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "inventory",
+      "timestamp": "2026-12-09T19:01:24.016000Z",
+      "summary": "WaitForPublisher completed in 946 ms",
+      "name": "WaitForPublisher",
+      "trace_id": "c5786638900b69259707c703c166fd45",
+      "duration_ms": 946,
+      "error": false,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "inventory",
+      "timestamp": "2026-12-09T19:01:24.955000Z",
+      "summary": "Worker queue above high-water mark; 1 active publisher for 1800 pending updates",
+      "error": false,
+      "trace_id": "c5786638900b69259707c703c166fd45"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "inventory",
+      "timestamp": "2026-12-09T19:01:24Z",
+      "summary": "PublishStock completed in 982 ms",
+      "name": "PublishStock",
+      "trace_id": "c5786638900b69259707c703c166fd45",
+      "duration_ms": 982,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "inventory",
+      "timestamp": "2026-12-09T19:05:00Z",
+      "summary": "publisher backlog: 1800 updates (previous window 14 updates)",
+      "name": "publisher backlog",
+      "baseline": 14,
+      "value": 1800,
+      "unit": "updates"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "inventory",
+      "timestamp": "2026-12-09T19:05:00Z",
+      "summary": "active publishers: 1 workers (previous window 16 workers)",
+      "name": "active publishers",
+      "baseline": 16,
+      "value": 1,
+      "unit": "workers"
+    }
+  ]
+}

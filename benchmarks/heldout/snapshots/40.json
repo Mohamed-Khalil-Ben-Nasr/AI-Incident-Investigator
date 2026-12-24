@@ -1,0 +1,87 @@
+{
+  "incident": {
+    "service": "cart",
+    "symptom": "Editing basket quantities fails, even though users can view their baskets.",
+    "start": "2026-12-09T22:00:00Z",
+    "end": "2026-12-09T22:05:00Z"
+  },
+  "observations": [
+    {
+      "id": "T2",
+      "kind": "span",
+      "service": "redis",
+      "timestamp": "2026-12-09T22:02:44.009000Z",
+      "summary": "HSET basket failed in 6 ms",
+      "name": "HSET basket",
+      "trace_id": "b0340cb22fce52f4123b7c61814c0709",
+      "duration_ms": 6,
+      "error": true,
+      "parent_id": "T1"
+    },
+    {
+      "id": "L1",
+      "kind": "log",
+      "service": "redis",
+      "timestamp": "2026-12-09T22:02:44.014000Z",
+      "summary": "READONLY: writes rejected on replica after failover",
+      "error": true,
+      "trace_id": "b0340cb22fce52f4123b7c61814c0709"
+    },
+    {
+      "id": "T1",
+      "kind": "span",
+      "service": "cart",
+      "timestamp": "2026-12-09T22:02:44Z",
+      "summary": "SetQuantity failed in 31 ms",
+      "name": "SetQuantity",
+      "trace_id": "b0340cb22fce52f4123b7c61814c0709",
+      "duration_ms": 31,
+      "error": true
+    },
+    {
+      "id": "T4",
+      "kind": "span",
+      "service": "redis",
+      "timestamp": "2026-12-09T22:02:49.008000Z",
+      "summary": "HGETALL basket completed in 5 ms",
+      "name": "HGETALL basket",
+      "trace_id": "d5fef6414181fbfa7a324030d5863534",
+      "duration_ms": 5,
+      "error": false,
+      "parent_id": "T3"
+    },
+    {
+      "id": "T3",
+      "kind": "span",
+      "service": "cart",
+      "timestamp": "2026-12-09T22:02:49Z",
+      "summary": "GetCart completed in 22 ms",
+      "name": "GetCart",
+      "trace_id": "d5fef6414181fbfa7a324030d5863534",
+      "duration_ms": 22,
+      "error": false
+    },
+    {
+      "id": "M1",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-09T22:05:00Z",
+      "summary": "read-only command errors: 74 errors/min (previous window 0 errors/min)",
+      "name": "read-only command errors",
+      "baseline": 0,
+      "value": 74,
+      "unit": "errors/min"
+    },
+    {
+      "id": "M2",
+      "kind": "metric",
+      "service": "redis",
+      "timestamp": "2026-12-09T22:05:00Z",
+      "summary": "memory usage: 38 % (previous window 37 %)",
+      "name": "memory usage",
+      "baseline": 37,
+      "value": 38,
+      "unit": "%"
+    }
+  ]
+}

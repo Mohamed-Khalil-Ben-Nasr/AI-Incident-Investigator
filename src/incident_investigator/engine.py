@@ -54,6 +54,7 @@ async def run(
     mode: str | None = None,
     model: str = "",
     variant: str | None = None,
+    harness: str = "openai-agents",
 ) -> Report:
     """The caller indexes documents before the run. Each run has its own evidence ledger."""
     started = perf_counter()
@@ -62,14 +63,24 @@ async def run(
         mode
         or {"local": "rules", "openai": "single", "gemini": "single", "codex": "fixed"}[provider]
     )
+    if harness != "openai-agents" and (
+        harness != "antigravity" or provider != "gemini" or mode not in {"single", "multi"}
+    ):
+        raise ValueError("Antigravity requires --provider gemini and single or multi mode.")
     variant = variant or DEFAULTS[knowledge.mode]
+    active_harness = harness if mode in {"single", "multi"} else None
     with (
         tempfile.TemporaryDirectory() as temp,
         trace.get_tracer(__name__).start_as_current_span(
             "investigate",
             record_exception=False,
             set_status_on_exception=False,
-            attributes={"run.id": run_id, "provider": provider, "mode": mode},
+            attributes={
+                "run.id": run_id,
+                "provider": provider,
+                "mode": mode,
+                "harness": active_harness or "none",
+            },
         ) as span,
     ):
         path = Path(temp) / "incident.json"
@@ -102,7 +113,9 @@ async def run(
             from .agents import investigate
 
             packet = analyst.fixed_packet(incident, tools) if mode == "fixed" else []
-            diagnosis, usage = await investigate(incident, provider, mode, model, args, packet)
+            diagnosis, usage = await investigate(
+                incident, provider, mode, model, args, packet, harness=harness
+            )
         elif provider == "codex" and mode == "fixed":
             from .codex import investigate
 
@@ -128,6 +141,7 @@ async def run(
             stats={
                 "run_id": run_id,
                 "provider": provider,
+                "harness": active_harness,
                 "mode": mode,
                 "model": model or None,
                 "retrieval": knowledge.mode,
