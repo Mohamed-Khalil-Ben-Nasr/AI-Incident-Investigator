@@ -44,7 +44,7 @@ flowchart LR
 | --- | --- | --- |
 | Local rules | CLI or dashboard, bundled runbooks | Eight synthetic cases and the Docker capture |
 | OpenAI Responses API | `--provider openai --mode fixed` | Scripted HTTP responses |
-| Gemini through OpenAI SDK | `--provider gemini --mode fixed`, `single` or `multi` | Scripted Chat Completions with real SDK and MCP; live pilot pending |
+| Gemini through OpenAI SDK | `--provider gemini --mode fixed`, `single` or `multi` | Live single/multi pilot completed with Pinecone; [development results](benchmarks/results/agents-gemini.json) |
 | OpenAI Agents SDK | `--provider openai --mode single` or `multi` | Scripted HTTP responses with real SDK and MCP subprocesses |
 | OpenAI Codex CLI | `--provider codex` with a signed-in CLI | Two saved model runs with fixed evidence |
 

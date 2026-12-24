@@ -36,6 +36,10 @@ Google rejected native JSON response mode combined with function calling in the 
 
 Gemini requests are spaced by 15 seconds across roles and between benchmark arms. This is conservative pacing, not a guarantee against quota errors. Google rate-limit errors stop the run without automatic SDK retries; completed reports remain saved. Change `GEMINI_REQUEST_INTERVAL` to match your account's limits before starting a new experiment. The value is fingerprinted in the checkpoint. Gemini has a 90-second per-request timeout and a 600-second investigation deadline to allow paced requests. Reported duration includes this pacing and is not a pure model-speed measurement. Specialists still have separate contexts and concurrent tasks, while model requests share the pacer.
 
+## Live Gemini pilot
+
+The [saved development results](../benchmarks/results/agents-gemini.json) contain one completed paired payment-pool case. Both modes matched the labeled service/status and cited a labeled fault signal. Single used 23,701 tokens and 173.893 seconds; multi used 26,522 tokens and 241.948 seconds. Time includes request pacing. This one case provides no evidence that multi-agent improves quality. The remaining seven cases are pending. Usage excludes failed attempts and earlier protocol experiments. Suggestions in model reports remain unverified and require operator review.
+
 ## What changes between modes?
 
 | Mode | Input and decisions | Model turn limit |

@@ -1,0 +1,68 @@
+{
+  "kind": "live_model_calls_on_synthetic_development_incidents",
+  "config": {
+    "model": "gemini-3.1-flash-lite",
+    "retrieval": "pinecone",
+    "variant": "hybrid",
+    "inputs_sha256": "08ced895aac5872e2526431d90332951e385519a27c1a773361b6c3cf3c7f906",
+    "provider": "gemini",
+    "request_interval": 15.0,
+    "output_protocol": "terminal-tool-v2"
+  },
+  "status": "partial",
+  "completed_pairs": 1,
+  "cases": 8,
+  "summary": {
+    "single": {
+      "completed": 1,
+      "service_and_status_matches": 1,
+      "fault_cases": 1,
+      "correct_abstentions": 0,
+      "signal_hits": 1,
+      "input_tokens": 23298,
+      "output_tokens": 403,
+      "total_tokens": 23701,
+      "tool_calls": 11,
+      "failed_tool_calls": 0,
+      "model_requests": 12,
+      "median_ms": 173892.54
+    },
+    "multi": {
+      "completed": 1,
+      "service_and_status_matches": 1,
+      "fault_cases": 1,
+      "correct_abstentions": 0,
+      "signal_hits": 1,
+      "input_tokens": 25423,
+      "output_tokens": 1099,
+      "total_tokens": 26522,
+      "tool_calls": 15,
+      "failed_tool_calls": 0,
+      "model_requests": 17,
+      "median_ms": 241948.05
+    }
+  },
+  "attempts": {
+    "failed_in_current_protocol": 1
+  },
+  "per_case": [
+    {
+      "file": "01.json",
+      "mode": "single",
+      "matched": true,
+      "signal_hit": true
+    },
+    {
+      "file": "01.json",
+      "mode": "multi",
+      "matched": true,
+      "signal_hit": true
+    }
+  ],
+  "limitations": [
+    "Development set; no held-out evidence or repeated-run confidence intervals.",
+    "Elapsed time includes 15-second request pacing.",
+    "Usage covers completed reports only, excluding failed attempts and prior protocol experiments.",
+    "Matching service/status and one signal does not establish causal correctness or safe remediation."
+  ]
+}
