@@ -90,3 +90,8 @@
 
 - Follow one captured order from telemetry through diagnosis, runbook retrieval and agent evaluation. Moved implementation exercises, setup and results into docs/walkthrough.md, docs/setup.md and docs/evaluation.md.
 - Checked 61 internal links and fenced blocks. Replayed captured 09 and synthetic 07 through FastAPI TestClient using deterministic rules. No provider calls. GitHub diagram rendering remains visually unchecked.
+
+## Architecture and implementation in the README
+
+- Integrated six diagrams and implementation lessons into the checkout walkthrough, including capture order, API validation, ranking, MCP, specialist coordination, scoring and self-tracing.
+- Six Mermaid definitions parsed and 31 local links resolved. FastAPI rules replay identified payment on captured 09 and returned inconclusive on synthetic 07. Local CLI trace showed 17 get_trace results and three search_knowledge passages. No new model calls or scripted SDK test run. GitHub visual rendering unchecked.
