@@ -1,14 +1,12 @@
 # AI Incident Investigator
 
-Investigate a distributed failure from an alert, a service name and a time window. Follow one request across services, compare it with metrics and logs, and inspect the evidence behind each diagnosis.
+A customer sees **“Checkout failed.”** Which service should the on-call engineer investigate first? This Python project follows a request across services, looks up troubleshooting guides and produces a diagnosis you can check against the original evidence.
 
-**Example from the OpenTelemetry Demo** &nbsp;·&nbsp; [Captured incident](examples/incidents/09.json) &nbsp;·&nbsp; [Codex report](examples/reports/demo-codex.json) &nbsp;·&nbsp; [Rules report](examples/reports/demo-rules.json)
+[Try the demo](#try-the-demo) · [Follow one order](#follow-one-order) · [Understand the agents](#how-the-agents-investigate) · [Connect your system](#connect-your-system) · [Read the results](#what-the-tests-tell-us) · [Study the code](#study-the-code)
 
-Customers reported failed orders. Checkout's sampled error rate rose from 0% to 18.57%. The trace showed that the downstream payment service rejected a charge in 1.1 ms with `Invalid token`. That explains this order's failure. The trace alone cannot tell us why the token was rejected. The [experiment](docs/telemetry.md) used a controlled payment fault in a local Docker deployment.
+## Try the demo
 
-## Try it in two minutes
-
-Install [uv](https://docs.astral.sh/uv/), then run these commands from a terminal. The project uses Python 3.12+. The first run downloads dependencies. The dashboard needs no Docker, API keys or model downloads.
+Start with a saved failure from the OpenTelemetry Demo, an ecommerce application we ran locally in Docker. You can replay it with Python 3.12+ and [uv](https://docs.astral.sh/uv/). The first run installs dependencies. Replay needs no API keys, containers or model downloads.
 
 ```sh
 git clone https://github.com/Mohamed-Khalil-Ben-Nasr/AI-Incident-Investigator.git
@@ -16,74 +14,250 @@ cd AI-Incident-Investigator
 uv run --frozen --no-editable investigator serve
 ```
 
-Open [127.0.0.1:8000](http://127.0.0.1:8000). Choose **Saved Codex report · OpenTelemetry Demo**. Select a citation or trace bar to inspect the observation. Click **Run locally** to compare the rules on the same data. Try case **07** to see when the investigator declines to name a service.
+1. Open [the dashboard](http://127.0.0.1:8000) and choose **Saved Codex report · OpenTelemetry Demo**. You're reading a previous model response.
+2. Click the payment charge in the trace. Find the error message and duration. Would you investigate a slow payment processor first?
+3. Select **Run locally**. This runs Python rules against the same evidence. Compare the two explanations.
+4. Try case **07**. Look for two failing dependencies and see why the rules decline to pick one.
 
-![Investigation dashboard with a cited finding, request trace, tool calls and telemetry](docs/dashboard.png)
+![Dashboard showing the diagnosis, clickable evidence, trace timeline and tool calls](docs/dashboard.png)
 
-## How it works
+## Follow one order
+
+We enabled a payment fault in the demo and generated traffic. The investigator received the symptom, service and time window. We kept the fault setting out of its input.
 
 ```mermaid
-flowchart LR
-    A[Jaeger, Prometheus, OpenSearch] --> B[Capture]
-    B --> C[Incident snapshot]
-    C --> D[Read-only tools]
-    E[Markdown runbooks] --> F[Runbook index]
-    F --> D
-    D --> G[Rules or fixed evidence]
-    D <-->|MCP over stdio| H[OpenAI Agents SDK]
-    G --> I[Citation checks]
-    H --> I
-    I --> J[Report and measurements]
+sequenceDiagram
+    participant C as Customer
+    participant O as Checkout
+    participant P as Payment
+    C->>O: Place order
+    O->>P: Charge
+    P-->>O: Invalid token
+    O-->>C: Order failed
 ```
 
-1. **Capture once.** The CLI reads a bounded window from three telemetry backends. Every investigator can replay the same snapshot. Benchmark labels stay outside the tools.
-2. **Investigate.** Fixed runs get a predetermined packet. An agent can choose which traces to follow and which runbooks to retrieve. The multi-agent mode runs three specialists in parallel and gives a lead agent their findings. A shared SQLite journal enforces a 25-call budget across processes.
-3. **Check the report.** The validator rejects evidence IDs absent from tool results. A likely diagnosis must cite telemetry from the named service. These checks establish provenance. A reviewer still needs to judge whether the evidence supports the explanation.
+Read the diagram from the bottom up to investigate. The customer sees an order failure. Checkout reports a failed charge. What did payment itself observe?
 
-| Path | How to use it | Verification |
+| Question | Evidence in [case 09](examples/incidents/09.json) | What we learn |
 | --- | --- | --- |
-| Local rules | CLI or dashboard, bundled runbooks | Eight synthetic cases and the Docker capture |
-| OpenAI Responses API | `--provider openai --mode fixed` | Scripted HTTP responses |
-| Gemini through OpenAI SDK | `--provider gemini --mode fixed`, `single` or `multi` | Eight live single/multi pairs evaluated with Pinecone; [development results](benchmarks/results/agents-gemini.json) |
-| OpenAI Agents SDK | `--provider openai --mode single` or `multi` | Scripted HTTP responses with real SDK and MCP subprocesses |
-| OpenAI Codex CLI | `--provider codex` with a signed-in CLI | Two saved model runs with fixed evidence |
+| Did anything change? | Checkout's sampled error rate rose from 0% to 18.57%. | The symptom shows up across requests. |
+| Where did this order go? | Trace `demo-order-09` includes a failed payment charge under checkout. | Checkout propagated a downstream failure. |
+| Was payment slow? | The charge operation returned `Invalid token` in 1.1 ms. | A fast rejection fits this order better than a timeout. |
+| Why was the token invalid? | The sample lacks the token configuration and enough comparison requests. | Check validation logs and compare successful charges before assigning blame. |
 
-### Run an investigation
+**Check the answer yourself.** Search for `T37062446f2576902` in the [snapshot](examples/incidents/09.json) and the [saved Codex report](examples/reports/demo-codex.json). It's the same payment operation. Follow its `parent_id` to see the enclosing call. A *span* records one operation. A *trace* connects spans belonging to one request.
 
-Run commands from the repository root. Open the resulting JSON using **Open JSON** in the dashboard. The local [FastAPI docs](http://127.0.0.1:8000/docs) also expose `POST /investigate` for rules-based analysis.
+The [capture notes](docs/telemetry.md) explain a bug we found here. Keeping the first 64 spans dropped the failed charge. The selector now prioritizes errors and their callers. If capture loses a critical observation, even a very good model can't inspect it.
+
+## Where the evidence comes from
+
+The project separates **what happened during this incident** from **what engineers know about this system**. They change at different rates and answer different questions.
+
+```mermaid
+flowchart TB
+    subgraph Incident["For each incident"]
+        A["Symptom, service and time window"] --> B["Capture telemetry"]
+        T["Jaeger, Prometheus and OpenSearch"] --> B
+        B --> C["Snapshot JSON"]
+    end
+    subgraph Docs["When documentation changes"]
+        D["Markdown runbooks"] --> E["Split and index passages"]
+        E --> F["Searchable runbooks"]
+    end
+    C --> G["Read-only evidence tools"]
+    F --> G
+    G --> H["Rules or model investigation"]
+    H --> I["Validate report and citations"]
+    I --> J["Inspect report and evidence"]
+```
+
+**Capture.** Jaeger supplies traces and candidate services. Prometheus supplies metrics such as error rate and latency, with the preceding equal-length window as a baseline. OpenSearch supplies logs. The [capture adapters](src/incident_investigator/telemetry/__init__.py) turn them into timestamped observations with unique IDs.
+
+**Replay.** The snapshot freezes those observations. Both agents can investigate the same failure even after the application recovers. During replay, telemetry queries read that file. A live model run can still use a saved snapshot.
+
+**Runbook search.** A runbook is a troubleshooting guide, like [this payment guide](examples/runbooks/payment/authorization.md). A guide might suggest checking for a timeout. The 1.1 ms rejection is why we'd question that explanation here.
+
+### How retrieval works
+
+Retrieval-augmented generation (RAG) lets the model consult relevant passages while writing its answer. The vectors represent runbook passages. The incident measurements stay in the snapshot.
+
+```mermaid
+flowchart TD
+    Q["Search for payment request rejected"] --> B["SQLite BM25 for exact terms"]
+    Q --> V["Vector search for related wording"]
+    B --> R["Merge by rank"]
+    V --> R
+    R -->|Hybrid| P["Up to three passages with citation IDs"]
+    R -->|Optional| X["Rerank candidates"]
+    X --> P
+```
+
+1. **Index.** Preserve Markdown headings and split long sections into 180-word windows with 24 words of overlap. Hash the path and text to identify each passage. Reuse unchanged passages and remove stale ones.
+2. **Search.** BM25 rewards matching terms like an error code. Dense search uses embeddings to find related wording. Choose FastEmbed locally or Pinecone for hosted embeddings and vector search.
+3. **Merge.** The scores use different scales. Reciprocal rank fusion adds `1 / (60 + rank)` for each list a passage appears in. A passage ranked second in both lists can beat a passage ranked first in just one.
+4. **Return.** Optionally rerank the candidates against the query. The agent can cite the resulting passages and check their suggestions against telemetry.
+
+Try the default local keyword search first. Then compare the [measured retrieval strategies](docs/retrieval.md).
 
 ```sh
-uv run investigator run examples/incidents/09.json --out .investigator/report.json --trace .investigator/spans.jsonl
 uv run investigator search "payment request rejected" --service payment
 ```
 
-For agent runs, set `OPENAI_API_KEY` and `OPENAI_MODEL` in your environment. The model must support tool calling and structured outputs. The following command sends retrieved content to OpenAI and may incur charges.
+On the bundled runbooks, the first keyword result is [payment database pool exhaustion](examples/runbooks/payment/pool.md). It mentions payment requests, but the failed charge says nothing about waiting for a database connection. Before accepting that explanation, look for pool saturation or slow connection acquisition. **Search gives you hypotheses. Telemetry helps you test them.**
 
-```sh
-uv run investigator run examples/incidents/09.json --provider openai --mode single --out .investigator/agent.json
+## How the agents investigate
+
+The **model** chooses what to ask next. The **harness** is the code that sends requests, enforces tool permissions and turn limits, returns observations to the model and accepts a structured answer. We use the OpenAI Agents SDK for orchestration. The live comparison used Gemini through Google's OpenAI-compatible endpoint. No model weights were trained.
+
+| Mode | Who chooses the evidence? | What this lets us test |
+| --- | --- | --- |
+| `rules` | Python follows trace relationships and checks logs and metric changes. | How far explicit logic gets us without a model |
+| `fixed` | Python prepares the same kinds of evidence for one model response. | Whether the model can interpret a supplied packet |
+| `single` | One lead chooses tools for up to 12 turns. | Whether following leads helps |
+| `multi` | Three specialists investigate concurrently, then a lead reviews their findings. | Whether dividing the work justifies more calls |
+
+### One agent's tool loop
+
+Model Context Protocol (MCP) gives the SDK a standard way to discover and call our Python tools. The server runs locally and communicates over standard input and output. Here's one possible investigation, illustrated using the checkout example. The saved Codex report used a fixed packet.
+
+```mermaid
+sequenceDiagram
+    participant M as Model
+    participant H as SDK harness
+    participant S as MCP server
+    H->>M: Checkout failures and available tools
+    M->>H: Request search_traces for checkout
+    H->>S: Call search_traces
+    S-->>H: Matching spans and trace IDs
+    H->>M: Return observations
+    M->>H: Request get_trace for demo-order-09
+    H->>S: Call get_trace
+    S-->>H: Payment charge and related spans
+    H->>M: Return evidence IDs and observations
+    M-->>H: Submit diagnosis or request more evidence
 ```
 
-See [OpenAI and Gemini modes and limits](docs/agents.md), [runbook search and Pinecone](docs/retrieval.md) and [capturing your own telemetry](docs/telemetry.md). Review telemetry and documents for sensitive content before sending them to hosted services. The dashboard runs on loopback and offers local analysis only. This project does not perform remediation.
+### What changes with multiple agents?
 
-## What the benchmarks show
+Each specialist has its own conversation and tool permissions. The lead gets observations, citations and uncertainties from all three. It can reopen evidence before writing the answer.
 
-- **Incident replay.** The deterministic baseline matched the expected service and status on [eight synthetic cases](benchmarks/results/rules.json), including three inconclusive cases. These are development fixtures for regression testing. Case 09 is a separate Docker capture. These deterministic results do not measure model accuracy.
-- **Runbook search.** On [20 labeled queries](benchmarks/retrieval.json) over 16 runbooks, hybrid BM25 and dense retrieval reached 0.950 MRR@5. Adding a cross-encoder reduced MRR@5 to 0.925 and increased median query time from 3.2 ms to 47.6 ms. [Measurements and limitations](docs/retrieval.md#measured-trade-offs) explain why hybrid is the FastEmbed default.
-- **Live Pinecone retrieval.** Provisioned a document index and uploaded 32 passages. On the same 20-query development set, integrated dense search reached 0.975 MRR@5. Hybrid reached 1.000 Recall@3 and 0.950 MRR@5 at a median 268 ms per query. Hosted reranking increased median latency to 502 ms without improving these metrics. [Saved results](benchmarks/results/retrieval-pinecone.json) cover retrieval only. The OpenAI agent comparison is pending API credits after the live pilot returned `credit_balance_exhausted`.
-- **Live agent comparison.** On eight synthetic development incidents with Gemini and Pinecone, both single and multi matched 5/8 service/status labels and found labeled signals on all five fault cases. Neither correctly abstained on the three inconclusive cases. Invalid reports count as misses (three single, two multi). There was no measured quality gain from multi-agent orchestration. [Results and limitations](docs/agents.md#live-gemini-development-comparison) include usage, timing and previous failures.
+| [Role](src/incident_investigator/agents/roles.py) | Allowed tools | Turn limit |
+| --- | --- | ---: |
+| Metrics | `query_metrics` compares measurements with baselines | 4 |
+| Requests | `search_traces` finds requests, `get_trace` follows one, `search_logs` finds messages | 6 |
+| Knowledge | `search_knowledge` retrieves runbook passages | 4 |
+| Lead | All five tools | 7 |
 
-For a live comparison, [start with one single-agent and multi-agent pair](docs/agents.md#compare-single-and-multi-on-the-same-incidents). The script saves each report separately so you can review usage before running more cases.
+A model turn can request several tools. A shared SQLite journal records what tools returned and enforces **25 evidence calls per investigation** across processes. The team gets up to 21 model turns total. Gemini requests share a 15-second pacing interval, so concurrent specialists still wait for their turn to send requests.
+
+### What makes an answer acceptable?
+
+The [engine](src/incident_investigator/engine.py) checks the proposed report against the journal. A report needs a finding, a next check and at least one successful tool call. Every citation must resolve to evidence the tools returned. A `likely` diagnosis must cite telemetry from the named service. An `inconclusive` diagnosis must leave `service` null.
+
+A real payment citation could still accompany a wrong explanation. A reviewer needs to check whether the evidence supports the claim. The investigator suggests next checks and has no tool for changing the application.
+
+## Connect your system
+
+You supply the troubleshooting guides and access to telemetry. The incident description tells the investigator where to start. You can also export a [compatible snapshot](src/incident_investigator/models.py) yourself and skip capture.
+
+1. Put Markdown guides under service folders such as `my-runbooks/payment/errors.md`. Use a separate database per corpus. Indexing synchronizes the contents, including removing passages that disappear.
+2. Configure `JAEGER_URL`, `PROMETHEUS_URL` and `OPENSEARCH_URL`. The adapters expect the demo's metric names, log schema and API conventions. Check [the expected formats](docs/telemetry.md#connect-an-existing-service) before using another deployment. Authentication or different schemas may require adapter changes.
+3. Replace the sample UTC times below with a window from your system, up to one hour long. Run from the repository root with the endpoints exported in your shell.
+
+```sh
+uv run investigator index --docs my-runbooks --db .investigator/my-app.db
+
+uv run investigator capture --service checkout \
+  --symptom "Some customers report failed orders" \
+  --start 2026-12-23T01:28:48Z --end 2026-12-23T01:31:35Z \
+  --out .investigator/capture.json
+
+uv run investigator run .investigator/capture.json \
+  --docs my-runbooks --db .investigator/my-app.db \
+  --out .investigator/report.json
+```
+
+Open the report with **Open JSON** in the dashboard. This example runs local rules and local search. The CLI synchronizes the index on subsequent runs. For a repeatable practice environment, [inject and restore a demo fault in Docker](docs/telemetry.md#reproduce-the-fault).
+
+<details>
+<summary>Run a live agent with Gemini and Pinecone</summary>
+
+Follow the [Pinecone setup](docs/retrieval.md#optional-pinecone-setup) and [Gemini setup](docs/agents.md#gemini-free-tier-setup). Keep credentials in the ignored `.env`. Hosted services can incur charges and receive incident data or documents. Review inputs for secrets first. Use a dedicated demo namespace for the bundled runbooks.
+
+```sh
+uv run --env-file .env investigator run examples/incidents/09.json \
+  --provider gemini --mode single --retrieval pinecone --variant hybrid \
+  --out .investigator/agent.json
+```
+
+Change `single` to `multi` to try the team. The dashboard displays the exported report. Its **Run locally** button always uses rules. The [agent guide](docs/agents.md) also covers OpenAI Responses, Codex CLI, timeouts, diagnostics and resuming comparisons.
+
+</details>
+
+## What the tests tell us
+
+**Can we collect real signals?** Case 09 came from a controlled fault in a Docker deployment with generated traffic. The [rules report](examples/reports/demo-rules.json) and [fixed Codex report](examples/reports/demo-codex.json) both identified payment. We evaluated the agents separately on eight synthetic cases.
+
+**Can we find the right guide?** We tested 20 queries over 16 runbooks split into 32 passages. Recall@3 measures how much of the expected documentation appeared in the first three passages. MRR@5 rewards putting the first relevant result near the top.
+
+| [Retrieval results](benchmarks/results/retrieval-pinecone.json) | Recall@3 | MRR@5 | Median query |
+| --- | ---: | ---: | ---: |
+| SQLite BM25 | 1.000 | 0.942 | 0.14 ms |
+| Pinecone dense | 0.975 | 0.975 | 271 ms |
+| Hybrid | 1.000 | 0.950 | 268 ms |
+| Hybrid with hosted reranking | 1.000 | 0.942 | 502 ms |
+
+Reranking nearly doubled median hybrid search time without improving either score. BM25 alone also found every expected source in the top three on this small set. [Local neural measurements](docs/retrieval.md#measured-trade-offs) cover FastEmbed and cross-encoder reranking.
+
+**Does delegation help?** Both modes used Gemini 3.1 Flash Lite, Pinecone hybrid search and the same frozen incidents. We kept [the expected answers](benchmarks/incidents.json) outside the agents' tools.
+
+| [Live agent results](benchmarks/results/agents-gemini.json) | Single | Multi |
+| --- | ---: | ---: |
+| Correct service and status | 5/8 | 5/8 |
+| Fault cases citing a labeled signal | 5/5 | 5/5 |
+| Correctly declined to diagnose | 0/3 | 0/3 |
+| Reports rejected by validation | 3 | 2 |
+| Tokens on the five valid fault pairs | 83,301 | 113,655 |
+| Model requests on those five pairs | 46 | 88 |
+
+The team used more requests for the same score. Both struggled when the right answer was “insufficient evidence.” Five reports failed validation and one passed while blaming a service incorrectly. Rejections count as misses. [The experiment notes](docs/agents.md#live-gemini-development-comparison) explain earlier timeouts, retries and excluded usage.
+
+The [rules baseline](benchmarks/results/rules.json) matched 8/8 on these development fixtures. The rules explicitly decline to diagnose when zero or multiple services meet their criteria. New fault families and independent labels are needed to judge how well any approach generalizes.
+
+## Study the code
+
+Start with a local replay. The report records the investigation's tool calls. The optional OpenTelemetry file measures the investigator itself, separate from the checkout trace it examines.
+
+```sh
+uv run investigator run examples/incidents/09.json \
+  --out .investigator/replay.json --trace .investigator/spans.jsonl
+uv run investigator run examples/incidents/07.json --out .investigator/ambiguous.json
+```
+
+| Read in order | Question to answer before moving on |
+| --- | --- |
+| 1. [Schemas](src/incident_investigator/models.py) and [case 09](examples/incidents/09.json) | Which fields came from the operator? Which came from telemetry? |
+| 2. [CLI](src/incident_investigator/cli.py) and [engine](src/incident_investigator/engine.py) | Where does a snapshot become an investigation? |
+| 3. [Tools](src/incident_investigator/tools.py) and [rules](src/incident_investigator/analyst.py) | Why skip a failed parent span when its child also failed? |
+| 4. [Index](src/incident_investigator/knowledge/__init__.py) and [ranking](src/incident_investigator/knowledge/ranking.py) | How does a Markdown heading become a citable search result? |
+| 5. [Roles](src/incident_investigator/agents/roles.py) and [orchestration](src/incident_investigator/agents/__init__.py) | What can a specialist decide? What does Python enforce? |
+| 6. [Scorer](src/incident_investigator/benchmark.py) and [comparison runner](scripts/compare_agents.py) | How could a valid report still score a miss? |
+
+**Check your replay.** In `replay.json`, look for `diagnosis.service` set to `payment` and the charge span in `diagnosis.evidence_ids`. In `ambiguous.json`, the service is `null`. Spans `T2` and `T3` implicate inventory and shipping. The evidence supports two failures but doesn't tell us which one explains the symptom.
+
+**First exercise.** Open [case 07](examples/incidents/07.json). Predict what happens if you remove the evidence for one failing dependency in a copy. Replay the copy, compare the cited IDs and explain whether the underlying system changed or only the investigator's view of it.
+
+<details>
+<summary>Run the offline checks and reproduce the local baselines</summary>
 
 ```sh
 uv run pytest -q
 uv run investigator benchmark --out .investigator/rules.json
 uv run investigator evaluate-retrieval --out .investigator/local.json
-# Optional. Downloads local embedding and reranking models on first use.
-uv run --extra dense investigator evaluate-retrieval --retrieval fastembed --out .investigator/neural.json
 ```
 
-## Read the code
+The SDK tests use scripted responses and real MCP subprocesses. They check behavior such as tool permissions and error handling. Live OpenAI model evaluation remains pending API credits. The [FastAPI docs](http://127.0.0.1:8000/docs) are available while the dashboard server runs.
 
-Start with the [snapshot and report schemas](src/incident_investigator/models.py). Follow one [investigation](src/incident_investigator/engine.py) through the [rules](src/incident_investigator/analyst.py) or [agent workflow](src/incident_investigator/agents/__init__.py). Both paths use the same [evidence tools](src/incident_investigator/tools.py) and [scorer](src/incident_investigator/benchmark.py).
+</details>
 
-[Implementation log](PROGRESS.md) · [Roadmap and experiments](PROJECT_PLAN.md)
+[Implementation log](PROGRESS.md) · [Agent experiments](docs/agents.md) · [Retrieval guide](docs/retrieval.md) · [Telemetry guide](docs/telemetry.md)
