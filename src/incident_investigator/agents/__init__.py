@@ -7,7 +7,7 @@ import os
 import sys
 
 import httpx
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, RateLimitError
 from opentelemetry import trace
 from pydantic import ValidationError
 
@@ -21,6 +21,33 @@ MAX_OUTPUT_TOKENS = 4096
 TRACER = trace.get_tracer(__name__)
 GEMINI_MODEL = "gemini-3.1-flash-lite"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+
+def _quota_ids(body):
+    """Inspect only structured quota fields, including list-wrapped errors."""
+    if isinstance(body, list):
+        for item in body:
+            yield from _quota_ids(item)
+    elif isinstance(body, dict):
+        for key, value in body.items():
+            if key in ("quotaId", "quotaMetric", "quota_id", "quota_metric") and isinstance(
+                value, str
+            ):
+                yield value.lower().replace("_", "")
+            elif key in ("error", "details", "violations"):
+                yield from _quota_ids(value)
+
+
+def error_kind(error: BaseException) -> str:
+    """Keep the quota window if Google identifies it, without logging the response."""
+    if isinstance(error, RateLimitError):
+        ids = list(_quota_ids(error.body))
+        # Both limits can apply. Waiting a minute cannot clear a daily cap.
+        if any("perday" in name for name in ids):
+            return "DailyRateLimitError"
+        if any("perminute" in name for name in ids):
+            return "MinuteRateLimitError"
+    return type(error).__name__
 
 
 def gemini_interval() -> float:
@@ -298,7 +325,7 @@ async def investigate(
         kinds = []
         cause = error
         while cause is not None and len(kinds) < 5:
-            kinds.append(type(cause).__name__)
+            kinds.append(error_kind(cause))
             cause = cause.__cause__
         raise RuntimeError(
             f"{provider} investigation failed ({' -> '.join(kinds)}). "

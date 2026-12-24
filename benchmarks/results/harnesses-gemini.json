@@ -15,95 +15,95 @@
   },
   "status": "partial",
   "cases": 32,
-  "completed_cases": 0,
-  "recorded_arms": 2,
-  "interrupted_or_failed_attempts": 0,
+  "completed_cases": 5,
+  "recorded_arms": 22,
+  "interrupted_or_failed_attempts": 5,
   "by_mode": {
     "single": {
-      "paired_cases": 1,
-      "valid_pairs_for_usage": 1,
+      "paired_cases": 5,
+      "valid_pairs_for_usage": 3,
       "paired_outcomes": {
-        "both_correct": 0,
-        "both_missed": 0,
-        "only_openai_agents": 0,
+        "both_correct": 1,
+        "both_missed": 2,
+        "only_openai_agents": 1,
         "only_antigravity": 1
       },
       "openai-agents": {
-        "service_and_status_matches": 0,
+        "service_and_status_matches": 2,
         "invalid_reports": 0,
-        "fault_cases": 1,
-        "keyword_hits": 0,
-        "signal_hits": 1,
-        "correct_abstentions": 0,
+        "fault_cases": 3,
+        "keyword_hits": 1,
+        "signal_hits": 3,
+        "correct_abstentions": 1,
         "usage": {
-          "model_requests": 7,
-          "input_tokens": 11083,
-          "output_tokens": 321,
-          "total_tokens": 11404,
-          "tool_calls": 6,
+          "model_requests": 25,
+          "input_tokens": 38654,
+          "output_tokens": 1066,
+          "total_tokens": 39720,
+          "tool_calls": 22,
           "failed_tool_calls": 0,
           "median_ms": 91687.86
         }
       },
       "antigravity": {
-        "service_and_status_matches": 1,
-        "invalid_reports": 0,
-        "fault_cases": 1,
-        "keyword_hits": 1,
-        "signal_hits": 1,
+        "service_and_status_matches": 2,
+        "invalid_reports": 2,
+        "fault_cases": 3,
+        "keyword_hits": 2,
+        "signal_hits": 2,
         "correct_abstentions": 0,
         "usage": {
-          "model_requests": 7,
-          "input_tokens": 17224,
-          "output_tokens": 511,
-          "total_tokens": 17735,
-          "tool_calls": 6,
+          "model_requests": 20,
+          "input_tokens": 49056,
+          "output_tokens": 1552,
+          "total_tokens": 50608,
+          "tool_calls": 17,
           "failed_tool_calls": 0,
-          "median_ms": 91930.24
+          "median_ms": 91909.57
         }
       }
     },
     "multi": {
-      "paired_cases": 0,
-      "valid_pairs_for_usage": 0,
+      "paired_cases": 6,
+      "valid_pairs_for_usage": 4,
       "paired_outcomes": {
-        "both_correct": 0,
-        "both_missed": 0,
+        "both_correct": 2,
+        "both_missed": 3,
         "only_openai_agents": 0,
-        "only_antigravity": 0
+        "only_antigravity": 1
       },
       "openai-agents": {
-        "service_and_status_matches": 0,
-        "invalid_reports": 0,
-        "fault_cases": 0,
-        "keyword_hits": 0,
-        "signal_hits": 0,
+        "service_and_status_matches": 2,
+        "invalid_reports": 2,
+        "fault_cases": 4,
+        "keyword_hits": 4,
+        "signal_hits": 4,
         "correct_abstentions": 0,
         "usage": {
-          "model_requests": null,
-          "input_tokens": null,
-          "output_tokens": null,
-          "total_tokens": null,
-          "tool_calls": null,
-          "failed_tool_calls": null,
-          "median_ms": null
+          "model_requests": 72,
+          "input_tokens": 90517,
+          "output_tokens": 4108,
+          "total_tokens": 94625,
+          "tool_calls": 62,
+          "failed_tool_calls": 0,
+          "median_ms": 264187.775
         }
       },
       "antigravity": {
-        "service_and_status_matches": 0,
-        "invalid_reports": 0,
-        "fault_cases": 0,
-        "keyword_hits": 0,
-        "signal_hits": 0,
+        "service_and_status_matches": 3,
+        "invalid_reports": 1,
+        "fault_cases": 4,
+        "keyword_hits": 4,
+        "signal_hits": 4,
         "correct_abstentions": 0,
         "usage": {
-          "model_requests": null,
-          "input_tokens": null,
-          "output_tokens": null,
-          "total_tokens": null,
-          "tool_calls": null,
-          "failed_tool_calls": null,
-          "median_ms": null
+          "model_requests": 54,
+          "input_tokens": 98167,
+          "output_tokens": 4825,
+          "total_tokens": 102992,
+          "tool_calls": 39,
+          "failed_tool_calls": 0,
+          "median_ms": 189743.535
         }
       }
     }

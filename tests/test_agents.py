@@ -379,17 +379,38 @@ def test_gemini_chat_completions_and_mcp(monkeypatch, mode, exhaust_budget):
         assert any(m["role"] == "tool" for r in requests for m in r["messages"])
 
 
-def test_gemini_quota_failure_stops_without_retries(monkeypatch):
+@pytest.mark.parametrize(
+    ("quota_id", "category"),
+    [
+        ("", "RateLimitError"),
+        ("RequestsPerDayPerProject", "DailyRateLimitError"),
+        ("RequestsPerMinutePerProject", "MinuteRateLimitError"),
+    ],
+)
+def test_gemini_quota_failure_stops_without_retries(monkeypatch, quota_id, category):
     calls = []
 
     def reject(request):
         calls.append(request)
-        return httpx.Response(429, json={"error": {"message": "private-quota-detail"}})
+        details = [{"violations": [{"quotaId": quota_id}]}] if quota_id else []
+        error = {"message": "private-quota-detail", "details": details}
+        return httpx.Response(429, json={"error": error})
 
-    with pytest.raises(RuntimeError, match="gemini investigation failed.*RateLimitError") as error:
+    with pytest.raises(RuntimeError, match=f"gemini investigation failed.*{category}") as error:
         run(monkeypatch, "fixed", reject, provider="gemini")
     assert len(calls) == 1
     assert "private-quota-detail" not in str(error.value)
+
+
+def test_list_wrapped_quota_failure_prefers_daily_cap(monkeypatch):
+    def reject(request):
+        violations = [{"quotaId": "RequestsPerMinute"}, {"quota_metric": "requests_per_day"}]
+        error = {"message": "private", "details": [{"violations": violations}]}
+        return httpx.Response(429, json=[{"error": error}])
+
+    with pytest.raises(RuntimeError, match="DailyRateLimitError") as error:
+        run(monkeypatch, "fixed", reject, provider="gemini")
+    assert "private" not in str(error.value)
 
 
 def test_gemini_requires_its_own_key(monkeypatch):

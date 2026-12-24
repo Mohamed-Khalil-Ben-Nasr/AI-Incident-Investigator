@@ -36,14 +36,27 @@ def failure_kind(exc):
     # The investigation boundary keeps only exception class names. Keep even
     # this smaller allowlist here so SDK messages cannot enter a checkpoint.
     for kind in (
+        "DailyRateLimitError",
+        "MinuteRateLimitError",
         "RateLimitError",
         "AuthenticationError",
         "BadRequestError",
         "ReadTimeout",
         "ConnectTimeout",
+        "APITimeoutError",
         "APIConnectionError",
         "KeyError",
+        "AntigravityExecutionError",
+        "AntigravityConnectionError",
         "AntigravityValidationError",
+        "ToolExecutionError",
+        "ModelBehaviorError",
+        "PermissionDeniedError",
+        "UnprocessableEntityError",
+        "NotFoundError",
+        "APIStatusError",
+        "IndexError",
+        "AttributeError",
         "InternalServerError",
     ):
         if kind in str(exc):
