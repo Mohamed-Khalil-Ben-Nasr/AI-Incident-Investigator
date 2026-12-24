@@ -14,7 +14,7 @@ from statistics import median
 from incident_investigator.agents import GEMINI_MODEL, gemini_interval
 from incident_investigator.agents.roles import INSTRUCTIONS, SPECIALISTS, lead
 from incident_investigator.benchmark import score
-from incident_investigator.engine import run
+from incident_investigator.engine import InvalidReportError, run
 from incident_investigator.knowledge import Knowledge, passages
 from incident_investigator.models import Snapshot
 
@@ -25,11 +25,13 @@ DEFAULT_MODEL = "gpt-5.4-mini-2026-03-17"
 
 def summary(rows):
     """Report denominators for each mode, including a half-finished pair."""
-    stats = [row["report"]["stats"] for row in rows]
+    stats = [row["report"]["stats"] for row in rows if row.get("report")]
     inputs = sum(s["input_tokens"] for s in stats)
     outputs = sum(s["output_tokens"] for s in stats)
     return {
-        "completed": len(rows),
+        "evaluated": len(rows),
+        "completed": len(stats),
+        "invalid_reports": sum(row.get("failure") == "invalid_report" for row in rows),
         "service_and_status_matches": sum(row["matched"] for row in rows),
         "fault_cases": sum("signal_hit" in row for row in rows),
         "correct_abstentions": sum(row["matched"] for row in rows if "signal_hit" not in row),
@@ -49,10 +51,26 @@ def save(path, data):
     data["summary"] = {m: summary([r for r in rows if r["mode"] == m]) for m in MODES}
     data["completed_pairs"] = len(rows) // 2
     data["status"] = "complete" if len(rows) == 2 * data["cases"] else "partial"
+    data["evaluation_protocol"] = "invalid-reports-count-as-misses-v1"
     # Replace atomically so an interruption cannot corrupt the previous checkpoint.
     pending = path.with_suffix(".tmp")
     pending.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
     pending.replace(path)
+
+
+def rejected(case, mode):
+    """An invalid model output is a measured miss, never a successful abstention."""
+    row = {
+        "file": case["file"],
+        "mode": mode,
+        "matched": False,
+        "keyword_hit": False,
+        "failure": "invalid_report",
+        "report": None,
+    }
+    if case.get("service") is not None:
+        row["signal_hit"] = False
+    return row
 
 
 async def verify_retrieval(knowledge):
@@ -153,6 +171,15 @@ async def compare(limit, path=OUTPUT, *, retry_unfinished=False, provider="opena
                 model=model,
                 variant=config["variant"],
             )
+        except InvalidReportError as exc:
+            # Keep evaluating after a rejected report. Provider/transport failures
+            # below still stop, because they do not measure a model's diagnosis.
+            data["failures"].append({"file": name, "mode": mode, "error": type(exc).__name__})
+            data.pop("in_progress")
+            rows.append(rejected(case, mode))
+            save(path, data)
+            print(f"{name} {mode}: invalid report counted as a miss", flush=True)
+            continue
         except Exception as exc:
             # Preserve the failure without writing provider errors or private data.
             data["failures"].append({"file": name, "mode": mode, "error": type(exc).__name__})
@@ -186,6 +213,49 @@ def status(path=OUTPUT):
         print("Previous failed attempts:", len(result["failures"]), result["failures"][-1])
 
 
+def export_summary(path, output):
+    """Publish aggregate measurements, never reports, evidence or provider errors."""
+    if path.resolve() == output.resolve():
+        raise ValueError("Export to a separate file to preserve the private checkpoint.")
+    data = json.loads(path.read_text())
+    keys = (
+        "model",
+        "retrieval",
+        "variant",
+        "inputs_sha256",
+        "provider",
+        "request_interval",
+        "output_protocol",
+    )
+    public = {
+        "kind": "live_model_calls_on_synthetic_development_incidents",
+        "evaluation_protocol": data.get("evaluation_protocol"),
+        "config": {key: data["config"][key] for key in keys if key in data["config"]},
+        "status": data["status"],
+        "completed_pairs": data["completed_pairs"],
+        "cases": data["cases"],
+        "summary": data["summary"],
+        "attempts": {"failed_in_current_protocol": len(data["failures"])},
+        "per_case": [
+            {
+                key: row[key]
+                for key in ("file", "mode", "matched", "keyword_hit", "signal_hit", "failure")
+                if key in row
+            }
+            for row in data["results"]
+        ],
+        "limitations": [
+            "Development set; no held-out evidence or repeated-run confidence intervals.",
+            f"Elapsed time includes {data['config'].get('request_interval', 0):g}-second request pacing.",
+            "Usage covers completed reports only, excluding failed attempts and prior protocol experiments.",
+            "Invalid reports count as misses in the evaluated denominator; complete means all scheduled arms have an outcome.",
+            "Matching service/status and one signal does not establish causal correctness or safe remediation.",
+        ],
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(public, indent=2, allow_nan=False) + "\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     scope = parser.add_mutually_exclusive_group(required=True)
@@ -197,6 +267,9 @@ if __name__ == "__main__":
         help="Retry an interrupted run that may already have incurred charges",
     )
     parser.add_argument("--provider", choices=["openai", "gemini"], default="openai")
+    parser.add_argument(
+        "--public-out", type=Path, help="Export aggregate results without evidence or reports"
+    )
     args = parser.parse_args()
     path = (
         Path(".investigator/agent-comparison-gemini.json") if args.provider == "gemini" else OUTPUT
@@ -209,5 +282,7 @@ if __name__ == "__main__":
                 )
             )
         status(path)
+        if args.public_out:
+            export_summary(path, args.public_out)
     except (ValueError, OSError, RuntimeError) as exc:
         raise SystemExit(str(exc)) from None

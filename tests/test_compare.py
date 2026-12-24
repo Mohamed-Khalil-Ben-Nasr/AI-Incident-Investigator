@@ -110,6 +110,62 @@ def test_interrupted_request_requires_explicit_retry(runner, tmp_path, monkeypat
     assert asyncio.run(runner.compare(1, path, retry_unfinished=True))["completed_pairs"] == 1
 
 
+def test_invalid_reports_count_as_misses_without_stopping_or_retrying(
+    runner, tmp_path, monkeypatch
+):
+    path = tmp_path / "comparison.json"
+    calls = []
+
+    async def invalid(*args, **kwargs):
+        calls.append(kwargs["mode"])
+        # One fault case and both arms of an inconclusive case fail validation.
+        if len(calls) in {1, 9, 10}:
+            raise runner.InvalidReportError("private rejected report")
+        return await abstain(*args, **kwargs)
+
+    monkeypatch.setattr(runner, "run", invalid)
+    result = asyncio.run(runner.compare(8, path))
+    assert result["status"] == "complete" and result["completed_pairs"] == 8
+    assert len(calls) == 16 and len(result["failures"]) == 3
+    for mode, count in (("single", 2), ("multi", 1)):
+        stats = result["summary"][mode]
+        assert stats["evaluated"] == 8 and stats["completed"] == 8 - count
+        assert stats["invalid_reports"] == count
+        assert stats["fault_cases"] == 5 and stats["correct_abstentions"] == 2
+        assert stats["total_tokens"] == (8 - count) * 33
+    assert result["results"][0]["signal_hit"] is False
+    assert "signal_hit" not in result["results"][8]
+    assert result["results"][8]["matched"] is False
+    assert "private" not in path.read_text()
+    assert asyncio.run(runner.compare(8, path)) == result
+    assert len(calls) == 16
+    output = tmp_path / "public.json"
+    runner.export_summary(path, output)
+    assert json.loads(output.read_text())["per_case"][0]["failure"] == "invalid_report"
+
+
+def test_public_export_excludes_private_reports_and_errors(runner, tmp_path, monkeypatch):
+    path = tmp_path / "comparison.json"
+    output = tmp_path / "public.json"
+    monkeypatch.setattr(runner, "run", abstain)
+    data = asyncio.run(runner.compare(1, path))
+    data["config"]["private_host"] = "secret-host"
+    data["results"][0]["report"]["diagnosis"]["cause"] = "private-incident-detail"
+    data["failures"].append({"error": "private-provider-body"})
+    path.write_text(json.dumps(data))
+    runner.export_summary(path, output)
+    text = output.read_text()
+    public = json.loads(text)
+    assert public["completed_pairs"] == 1
+    assert public["summary"]["single"]["completed"] == 1
+    assert public["attempts"]["failed_in_current_protocol"] == 1
+    assert "private" not in text and "secret" not in text
+    assert "report" not in public["per_case"][0]
+    with pytest.raises(ValueError, match="separate file"):
+        runner.export_summary(path, path)
+    assert json.loads(path.read_text()) == data
+
+
 @pytest.mark.parametrize("setting", ["OPENAI_MODEL", "PINECONE_NAMESPACE"])
 def test_reject_changed_inputs(runner, tmp_path, monkeypatch, setting):
     path = tmp_path / "comparison.json"

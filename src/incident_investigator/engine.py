@@ -14,6 +14,10 @@ from .models import Diagnosis, Report, Snapshot
 from .tools import Journal, Tools
 
 
+class InvalidReportError(ValueError):
+    """The model returned a report that fails our evidence or status checks."""
+
+
 def collect_citations(diagnosis: Diagnosis) -> Diagnosis:
     # Models sometimes cite a trace only inside an alternative or next step.
     # Include our built-in ID formats in the exported evidence as well.
@@ -26,19 +30,19 @@ def collect_citations(diagnosis: Diagnosis) -> Diagnosis:
 def validate_citations(diagnosis: Diagnosis, observed: dict) -> list[dict]:
     ids = list(dict.fromkeys(diagnosis.evidence_ids))
     if any(key not in observed for key in ids):
-        raise ValueError("Report cites evidence that no tool returned.")
+        raise InvalidReportError("Report cites evidence that no tool returned.")
     rows = [observed[key] for key in ids]
     if not diagnosis.cause.strip() or not any(s.strip() for s in diagnosis.next_steps):
-        raise ValueError("Report needs a finding and a next check.")
+        raise InvalidReportError("Report needs a finding and a next check.")
     if diagnosis.status == "likely":
         supported = any(
             row.get("kind") in {"metric", "span", "log"} and row["service"] == diagnosis.service
             for row in rows
         )
         if not supported:
-            raise ValueError("A likely cause needs telemetry from the named service.")
+            raise InvalidReportError("A likely cause needs telemetry from the named service.")
     elif diagnosis.service is not None:
-        raise ValueError("An inconclusive report must leave service null.")
+        raise InvalidReportError("An inconclusive report must leave service null.")
     return rows
 
 
@@ -109,7 +113,7 @@ async def run(
             raise ValueError("Codex supports fixed mode.")
         observed, calls = journal.read()
         if not any(call["ms"] is not None for call in calls):
-            raise ValueError("Investigation completed without a successful tool call.")
+            raise InvalidReportError("Investigation completed without a successful tool call.")
         if provider != "local":
             diagnosis = collect_citations(diagnosis)
         evidence = validate_citations(diagnosis, observed)

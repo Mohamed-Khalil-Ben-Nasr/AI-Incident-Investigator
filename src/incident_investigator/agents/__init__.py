@@ -271,8 +271,15 @@ async def investigate(
         # A raw API error can include rejected evidence, prompt text or credentials.
         while isinstance(error, ExceptionGroup):
             error = error.exceptions[0]
+        # Keep the transport phase (for example ReadTimeout versus ConnectTimeout)
+        # without exposing exception messages, request headers or provider bodies.
+        kinds = []
+        cause = error
+        while cause is not None and len(kinds) < 5:
+            kinds.append(type(cause).__name__)
+            cause = cause.__cause__
         raise RuntimeError(
-            f"{provider} investigation failed ({type(error).__name__}). "
+            f"{provider} investigation failed ({' -> '.join(kinds)}). "
             "Check API credentials, model access, MCP connectivity and run limits."
         ) from None
 

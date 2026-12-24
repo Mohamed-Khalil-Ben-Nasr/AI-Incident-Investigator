@@ -397,3 +397,17 @@ def test_gemini_requires_its_own_key(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(ValueError, match="GEMINI_API_KEY"):
         asyncio.run(agents.investigate(INCIDENT, "gemini", "single", "test", [], []))
+
+
+def test_gemini_transport_timeout_keeps_phase_but_redacts_details(monkeypatch):
+    calls = []
+
+    def stalled(request):
+        calls.append(request)
+        raise httpx.ReadTimeout("private-request-detail", request=request)
+
+    with pytest.raises(RuntimeError, match="APITimeoutError -> ReadTimeout") as error:
+        run(monkeypatch, "fixed", stalled, provider="gemini")
+    assert len(calls) == 1
+    assert "private-request-detail" not in str(error.value)
+    assert "gemini-test" not in str(error.value)

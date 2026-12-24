@@ -15,7 +15,12 @@ from pydantic import ValidationError
 
 from incident_investigator.api import app
 from incident_investigator.benchmark import benchmark
-from incident_investigator.engine import collect_citations, run, validate_citations
+from incident_investigator.engine import (
+    InvalidReportError,
+    collect_citations,
+    run,
+    validate_citations,
+)
 from incident_investigator.knowledge import Knowledge
 from incident_investigator.models import Report, Snapshot
 from incident_investigator.tools import TOOL_LIMIT, Journal
@@ -84,7 +89,7 @@ def test_evidence_must_come_from_this_run(knowledge):
                 {"D1": {"service": "payment"}, "M1": {"kind": "metric", "service": "cart"}},
             )
     report.diagnosis.status = "inconclusive"
-    with pytest.raises(ValueError, match="null"):
+    with pytest.raises(InvalidReportError, match="null"):
         validate_citations(report.diagnosis, {"M1": {}})
 
 
