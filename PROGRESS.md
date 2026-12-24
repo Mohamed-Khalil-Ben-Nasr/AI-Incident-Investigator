@@ -36,3 +36,10 @@
 - Added an opt-in command for checking or provisioning a dedicated Pinecone index. Live verification and the first OpenAI pair are pending credentials.
 - Verified 44 offline tests on Python 3.13, including empty Pinecone search, delayed index readiness, resuming a partial pair, extending the pilot to eight pairs, input changes and an interrupted request with unknown billing. Ruff checks passed. Replayed all eight rules cases with eight service and status matches and reran the 20-query local retrieval evaluation.
 - Next, follow [Pinecone setup](docs/retrieval.md#optional-pinecone-setup) and [the paired pilot](docs/agents.md#compare-single-and-multi-on-the-same-incidents). Check the saved status and live provider usage before extending the experiment.
+
+## 2026-12-24 · Live providers
+
+- User supplied both credentials locally and authorized the full single-agent versus multi-agent benchmark. Created the dedicated Pinecone index, saved its verified host in the ignored `.env`, and uploaded all 32 passages.
+- Live service-filtered vector search and hosted reranking both returned `payment/pool.md`. Attempted the paired OpenAI pilot with the pinned GPT-5.4 mini model and identical hybrid retrieval. No agent result is available yet.
+- The first OpenAI agent request failed authentication. A separate request to the official model endpoint confirmed HTTP 401 with `invalid_api_key`. The app loaded the supplied `.env` value correctly. Requested a replacement secret key and preserved the checkpoint with zero completed reports. Pinecone retrieval evaluation can proceed independently.
+- Completed the live 20-query Pinecone evaluation. Dense MRR@5 was 0.975. Hybrid reached Recall@3 1.000 and MRR@5 0.950 at a median 268.308 ms. Hosted reranking retained Recall@3 but reduced MRR@5 to 0.9417 and increased median latency to 502.105 ms. Saved aggregate results in `benchmarks/results/retrieval-pinecone.json`. This is a single run on the development set, with no claim about general incident diagnosis accuracy.

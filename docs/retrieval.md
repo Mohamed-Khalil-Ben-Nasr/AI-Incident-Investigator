@@ -43,11 +43,22 @@ The [development set](../benchmarks/retrieval.json) contains 20 queries and expe
 
 [Neural results](../benchmarks/results/retrieval-fastembed.json) · [Lexical results](../benchmarks/results/retrieval-local.json)
 
-The neural default keeps fusion and skips reranking. BM25 also retrieved every labeled source in the first three results at much lower latency. The small MRR difference between hybrid and BM25 needs a larger held-out set. Timings cover a search call after indexing, on one machine, in a single run with shared model sessions. They exclude model generation. No Pinecone latency or quality measurements are available.
+The FastEmbed default keeps fusion and skips reranking. BM25 also retrieved every labeled source in the first three results at much lower latency. The small MRR difference between hybrid and BM25 needs a larger held-out set. Timings cover a search call after indexing, on one machine, in a single run with shared model sessions. They exclude model generation.
+
+The [live Pinecone evaluation](../benchmarks/results/retrieval-pinecone.json) used the same development set on December 24, 2026, with `llama-text-embed-v2` and hosted `bge-reranker-v2-m3`.
+
+| Pinecone experiment | Recall@3 | MRR@5 | Top 1 | Median query |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 in SQLite | 1.000 | 0.9417 | 90% | 0.139 ms |
+| Integrated dense | 0.975 | 0.9750 | 95% | 270.586 ms |
+| Hybrid with SQLite BM25 | 1.000 | 0.9500 | 90% | 268.308 ms |
+| Hybrid + hosted reranker | 1.000 | 0.9417 | 90% | 502.105 ms |
+
+Dense search ranked the first relevant source highest on this set. Hybrid retrieved every expected source in the first three passages. Hosted reranking added latency and reduced MRR relative to hybrid. Timings include network requests from this machine and exclude ingestion and model generation. These are single-run development measurements. They do not establish which strategy works best on new incidents. The paired agent experiment keeps its previously specified hybrid strategy in both modes.
 
 ## Optional Pinecone setup
 
-The [adapter](../src/incident_investigator/knowledge/providers.py) uses the [Pinecone Documents search API](https://docs.pinecone.io/reference/api/2026-10/data-plane/search_documents) and [hosted reranking](https://docs.pinecone.io/reference/api/2026-04/inference/rerank). Its HTTP contract has offline tests. Live account verification is pending.
+The [adapter](../src/incident_investigator/knowledge/providers.py) uses the [Pinecone Documents search API](https://docs.pinecone.io/reference/api/2026-10/data-plane/search_documents) and [hosted reranking](https://docs.pinecone.io/reference/api/2026-04/inference/rerank). Its HTTP contract has offline tests. Live provisioning and upload of all 32 passages succeeded on December 24, 2026. Service-filtered vector search and hosted reranking both retrieved the expected payment runbook.
 
 If you have no local `.env`, copy [.env.example](../.env.example) to `.env`. Keep the file private. Add `PINECONE_API_KEY` from a dedicated Pinecone project. Check the index with the first command. Use the second only if you want to create a missing index. Provisioning, indexing and queries can incur charges.
 

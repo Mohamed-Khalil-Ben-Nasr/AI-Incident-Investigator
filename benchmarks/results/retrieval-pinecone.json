@@ -1,0 +1,30 @@
+{
+  "mode": "pinecone",
+  "queries": 20,
+  "variants": {
+    "bm25": {
+      "recall_at_3": 1.0,
+      "mrr_at_5": 0.9417,
+      "top_1": 0.9,
+      "median_ms": 0.139
+    },
+    "vector": {
+      "recall_at_3": 0.975,
+      "mrr_at_5": 0.975,
+      "top_1": 0.95,
+      "median_ms": 270.586
+    },
+    "hybrid": {
+      "recall_at_3": 1.0,
+      "mrr_at_5": 0.95,
+      "top_1": 0.9,
+      "median_ms": 268.308
+    },
+    "reranked": {
+      "recall_at_3": 1.0,
+      "mrr_at_5": 0.9417,
+      "top_1": 0.9,
+      "median_ms": 502.105
+    }
+  }
+}
