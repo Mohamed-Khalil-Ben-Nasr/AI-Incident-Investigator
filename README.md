@@ -44,7 +44,7 @@ flowchart LR
 | --- | --- | --- |
 | Local rules | CLI or dashboard, bundled runbooks | Eight synthetic cases and the Docker capture |
 | OpenAI Responses API | `--provider openai --mode fixed` | Scripted HTTP responses |
-| Gemini through OpenAI SDK | `--provider gemini --mode fixed`, `single` or `multi` | Live single/multi pilot completed with Pinecone; [development results](benchmarks/results/agents-gemini.json) |
+| Gemini through OpenAI SDK | `--provider gemini --mode fixed`, `single` or `multi` | Eight live single/multi pairs evaluated with Pinecone; [development results](benchmarks/results/agents-gemini.json) |
 | OpenAI Agents SDK | `--provider openai --mode single` or `multi` | Scripted HTTP responses with real SDK and MCP subprocesses |
 | OpenAI Codex CLI | `--provider codex` with a signed-in CLI | Two saved model runs with fixed evidence |
 
@@ -67,9 +67,10 @@ See [OpenAI and Gemini modes and limits](docs/agents.md), [runbook search and Pi
 
 ## What the benchmarks show
 
-- **Incident replay.** The deterministic baseline matched the expected service and status on [eight synthetic cases](benchmarks/results/rules.json), including three inconclusive cases. These are development fixtures for regression testing. Case 09 is a separate Docker capture. Model accuracy remains unmeasured.
+- **Incident replay.** The deterministic baseline matched the expected service and status on [eight synthetic cases](benchmarks/results/rules.json), including three inconclusive cases. These are development fixtures for regression testing. Case 09 is a separate Docker capture. These deterministic results do not measure model accuracy.
 - **Runbook search.** On [20 labeled queries](benchmarks/retrieval.json) over 16 runbooks, hybrid BM25 and dense retrieval reached 0.950 MRR@5. Adding a cross-encoder reduced MRR@5 to 0.925 and increased median query time from 3.2 ms to 47.6 ms. [Measurements and limitations](docs/retrieval.md#measured-trade-offs) explain why hybrid is the FastEmbed default.
 - **Live Pinecone retrieval.** Provisioned a document index and uploaded 32 passages. On the same 20-query development set, integrated dense search reached 0.975 MRR@5. Hybrid reached 1.000 Recall@3 and 0.950 MRR@5 at a median 268 ms per query. Hosted reranking increased median latency to 502 ms without improving these metrics. [Saved results](benchmarks/results/retrieval-pinecone.json) cover retrieval only. The OpenAI agent comparison is pending API credits after the live pilot returned `credit_balance_exhausted`.
+- **Live agent comparison.** On eight synthetic development incidents with Gemini and Pinecone, both single and multi matched 5/8 service/status labels and found labeled signals on all five fault cases. Neither correctly abstained on the three inconclusive cases. Invalid reports count as misses (three single, two multi). There was no measured quality gain from multi-agent orchestration. [Results and limitations](docs/agents.md#live-gemini-development-comparison) include usage, timing and previous failures.
 
 For a live comparison, [start with one single-agent and multi-agent pair](docs/agents.md#compare-single-and-multi-on-the-same-incidents). The script saves each report separately so you can review usage before running more cases.
 

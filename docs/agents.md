@@ -36,9 +36,42 @@ Google rejected native JSON response mode combined with function calling in the 
 
 Gemini requests are spaced by 15 seconds across roles and between benchmark arms. This is conservative pacing, not a guarantee against quota errors. Google rate-limit errors stop the run without automatic SDK retries; completed reports remain saved. Change `GEMINI_REQUEST_INTERVAL` to match your account's limits before starting a new experiment. The value is fingerprinted in the checkpoint. Gemini has a 90-second per-request timeout and a 600-second investigation deadline to allow paced requests. Reported duration includes this pacing and is not a pure model-speed measurement. Specialists still have separate contexts and concurrent tasks, while model requests share the pacer.
 
-## Live Gemini pilot
+To isolate API problems before rerunning an investigation:
 
-The [saved development results](../benchmarks/results/agents-gemini.json) contain one completed paired payment-pool case. Both modes matched the labeled service/status and cited a labeled fault signal. Single used 23,701 tokens and 173.893 seconds; multi used 26,522 tokens and 241.948 seconds. Time includes request pacing. This one case provides no evidence that multi-agent improves quality. The remaining seven pairs are pending: the extended run stopped on a Gemini API request timeout during case 02 multi, despite the 90-second timeout. Completed reports are preserved; no further retry was attempted. Usage excludes failed attempts and earlier protocol experiments. Suggestions in model reports remain unverified and require operator review.
+```sh
+uv run --env-file .env python scripts/check_gemini.py
+```
+
+This makes four small synthetic requests: default text, minimal-thinking text, a function call and a response to that function's result. It prints only timings, token counts, finish reasons and exception types. Timings include request pacing. A passing check verifies that path at that time; it does not establish that larger agent requests will finish reliably. A playground response with no API key selected does not test this API path.
+
+Export the saved benchmark's aggregate measurements without publishing its reports, evidence or error bodies:
+
+```sh
+uv run python scripts/compare_agents.py --provider gemini --status --public-out benchmarks/results/agents-gemini.json
+```
+
+This command reads the local checkpoint without making API calls. Investigation errors retain exception class names, including nested transport timeout types, while withholding exception messages and request bodies.
+
+## Live Gemini development comparison
+
+The [saved results](../benchmarks/results/agents-gemini.json) contain outcomes for all eight synthetic incidents in both modes, using Gemini 3.1 Flash Lite and Pinecone hybrid retrieval. These are live model calls on development fixtures, separate from scripted SDK tests, deterministic replay and the Docker telemetry capture.
+
+| Measurement | Single agent | Multi-agent |
+| --- | --- | --- |
+| Evaluated incidents | 8 | 8 |
+| Matching service and status | 5/8 | 5/8 |
+| Fault cases with a labeled signal | 5/5 | 5/5 |
+| Correct abstentions | 0/3 | 0/3 |
+| Reports rejected by validation | 3 | 2 |
+| Valid saved reports | 5 | 6 |
+
+All five fault cases matched in both modes. Single-agent reports were rejected on all three inconclusive cases. Multi-agent reports were rejected on two; the third passed validation but incorrectly diagnosed a fault. Rejections count as misses. The validator establishes evidence provenance and report consistency, not causal correctness.
+
+On the five fault cases where both modes returned valid reports, single used 83,301 tokens and 46 model requests; multi used 113,655 tokens and 88 requests. This run shows no measured quality advantage from multi-agent orchestration. Across all valid saved reports, median elapsed time was 136.5 seconds for single and 264.2 seconds for multi, including 15-second request pacing. Those medians cover different numbers of valid reports and are not an equal-work speed comparison.
+
+Two earlier transport timeouts remain recorded. Neither recurred during the continuation, but the original cause was not established. Four small API diagnostics passed before resuming; the full comparison then finished without changing prompts, reasoning settings, role budgets or retry policy. Failure logs also contain six rejected-report attempts: case05/single was retried once before the runner was changed to count invalid reports as misses. Its observed rejection was retained as one canonical miss without another model call. Other rejected arms were counted once and not retried.
+
+Usage and latency exclude rejected outputs, timed-out attempts and earlier output-protocol experiments because their counters were not saved. They are not total account usage. This small development set does not establish general accuracy, safe remediation or production readiness. Model suggestions were not executed or verified. Improving abstention should use a new experiment checkpoint and additional held-out cases.
 
 ## What changes between modes?
 
@@ -100,6 +133,7 @@ uv run --env-file .env python scripts/compare_agents.py --limit 8
 Both modes get the same model, frozen incident and access to hybrid retrieval with Pinecone and SQLite BM25. A remote-only payment runbook query must succeed before either agent starts. The first mode alternates between cases. The multi-agent team has more total turns, so compare usage and time alongside diagnosis quality.
 
 - The benchmark counts matching service and status across all eight cases, citations of at least one labeled signal on five fault cases, and correct abstentions on three inconclusive cases. A matching service alone cannot establish the cause. Review each explanation and its evidence.
+- A report rejected by the engine's evidence or status checks counts as a miss, including on inconclusive cases. It is never silently repaired or retried until it passes. `evaluated` includes these outcomes; `completed` counts valid saved reports. A complete comparison means both modes have an outcome for every case. Usage and latency exclude rejected reports because their counters were not saved. Provider and transport failures still stop the run and remain recorded separately.
 - Each completed investigation is saved to `.investigator/agent-comparison.json`. Run one copy at a time. The `--status` command reads the checkpoint locally. A repeat of the same limit skips completed work. Changed inputs, prompts, model or Pinecone target require a separate checkpoint. Move the old file aside to start a new experiment.
 - A crash can leave an unfinished request. Check provider usage and confirm the previous process stopped before adding `--retry-unfinished` to the same command. Token and latency summaries cover saved reports only. Failed attempts and retries may still incur charges.
 

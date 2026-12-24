@@ -1,5 +1,6 @@
 {
   "kind": "live_model_calls_on_synthetic_development_incidents",
+  "evaluation_protocol": "invalid-reports-count-as-misses-v1",
   "config": {
     "model": "gemini-3.1-flash-lite",
     "retrieval": "pinecone",
@@ -9,53 +10,155 @@
     "request_interval": 15.0,
     "output_protocol": "terminal-tool-v2"
   },
-  "status": "partial",
-  "completed_pairs": 1,
+  "status": "complete",
+  "completed_pairs": 8,
   "cases": 8,
   "summary": {
     "single": {
-      "completed": 1,
-      "service_and_status_matches": 1,
-      "fault_cases": 1,
+      "evaluated": 8,
+      "completed": 5,
+      "invalid_reports": 3,
+      "service_and_status_matches": 5,
+      "fault_cases": 5,
       "correct_abstentions": 0,
-      "signal_hits": 1,
-      "input_tokens": 23298,
-      "output_tokens": 403,
-      "total_tokens": 23701,
-      "tool_calls": 11,
+      "signal_hits": 5,
+      "input_tokens": 81430,
+      "output_tokens": 1871,
+      "total_tokens": 83301,
+      "tool_calls": 41,
       "failed_tool_calls": 0,
-      "model_requests": 12,
-      "median_ms": 173892.54
+      "model_requests": 46,
+      "median_ms": 136505.42
     },
     "multi": {
-      "completed": 1,
-      "service_and_status_matches": 1,
-      "fault_cases": 1,
+      "evaluated": 8,
+      "completed": 6,
+      "invalid_reports": 2,
+      "service_and_status_matches": 5,
+      "fault_cases": 5,
       "correct_abstentions": 0,
-      "signal_hits": 1,
-      "input_tokens": 25423,
-      "output_tokens": 1099,
-      "total_tokens": 26522,
-      "tool_calls": 15,
+      "signal_hits": 5,
+      "input_tokens": 131040,
+      "output_tokens": 6311,
+      "total_tokens": 137351,
+      "tool_calls": 86,
       "failed_tool_calls": 0,
-      "model_requests": 17,
-      "median_ms": 241948.05
+      "model_requests": 108,
+      "median_ms": 264203.865
     }
   },
   "attempts": {
-    "failed_in_current_protocol": 2
+    "failed_in_current_protocol": 8
   },
   "per_case": [
     {
       "file": "01.json",
       "mode": "single",
       "matched": true,
+      "keyword_hit": true,
       "signal_hit": true
     },
     {
       "file": "01.json",
       "mode": "multi",
       "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true
+    },
+    {
+      "file": "02.json",
+      "mode": "multi",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true
+    },
+    {
+      "file": "02.json",
+      "mode": "single",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true
+    },
+    {
+      "file": "03.json",
+      "mode": "single",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true
+    },
+    {
+      "file": "03.json",
+      "mode": "multi",
+      "matched": true,
+      "keyword_hit": false,
+      "signal_hit": true
+    },
+    {
+      "file": "04.json",
+      "mode": "multi",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true
+    },
+    {
+      "file": "04.json",
+      "mode": "single",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true
+    },
+    {
+      "file": "05.json",
+      "mode": "single",
+      "matched": false,
+      "keyword_hit": false,
+      "failure": "invalid_report"
+    },
+    {
+      "file": "05.json",
+      "mode": "multi",
+      "matched": false,
+      "keyword_hit": false,
+      "failure": "invalid_report"
+    },
+    {
+      "file": "06.json",
+      "mode": "multi",
+      "matched": false
+    },
+    {
+      "file": "06.json",
+      "mode": "single",
+      "matched": false,
+      "keyword_hit": false,
+      "failure": "invalid_report"
+    },
+    {
+      "file": "07.json",
+      "mode": "single",
+      "matched": false,
+      "keyword_hit": false,
+      "failure": "invalid_report"
+    },
+    {
+      "file": "07.json",
+      "mode": "multi",
+      "matched": false,
+      "keyword_hit": false,
+      "failure": "invalid_report"
+    },
+    {
+      "file": "08.json",
+      "mode": "multi",
+      "matched": true,
+      "keyword_hit": true,
+      "signal_hit": true
+    },
+    {
+      "file": "08.json",
+      "mode": "single",
+      "matched": true,
+      "keyword_hit": true,
       "signal_hit": true
     }
   ],
@@ -63,7 +166,7 @@
     "Development set; no held-out evidence or repeated-run confidence intervals.",
     "Elapsed time includes 15-second request pacing.",
     "Usage covers completed reports only, excluding failed attempts and prior protocol experiments.",
+    "Invalid reports count as misses in the evaluated denominator; complete means all scheduled arms have an outcome.",
     "Matching service/status and one signal does not establish causal correctness or safe remediation."
-  ],
-  "blocked_by": "Gemini API request timeout on case 02 multi, despite 90-second per-request timeout; stopped without further retry."
+  ]
 }
