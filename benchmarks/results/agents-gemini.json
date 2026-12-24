@@ -43,7 +43,7 @@
     }
   },
   "attempts": {
-    "failed_in_current_protocol": 1
+    "failed_in_current_protocol": 2
   },
   "per_case": [
     {
@@ -64,5 +64,6 @@
     "Elapsed time includes 15-second request pacing.",
     "Usage covers completed reports only, excluding failed attempts and prior protocol experiments.",
     "Matching service/status and one signal does not establish causal correctness or safe remediation."
-  ]
+  ],
+  "blocked_by": "Gemini API request timeout on case 02 multi, despite 90-second per-request timeout; stopped without further retry."
 }

@@ -38,7 +38,7 @@ Gemini requests are spaced by 15 seconds across roles and between benchmark arms
 
 ## Live Gemini pilot
 
-The [saved development results](../benchmarks/results/agents-gemini.json) contain one completed paired payment-pool case. Both modes matched the labeled service/status and cited a labeled fault signal. Single used 23,701 tokens and 173.893 seconds; multi used 26,522 tokens and 241.948 seconds. Time includes request pacing. This one case provides no evidence that multi-agent improves quality. The remaining seven cases are pending. Usage excludes failed attempts and earlier protocol experiments. Suggestions in model reports remain unverified and require operator review.
+The [saved development results](../benchmarks/results/agents-gemini.json) contain one completed paired payment-pool case. Both modes matched the labeled service/status and cited a labeled fault signal. Single used 23,701 tokens and 173.893 seconds; multi used 26,522 tokens and 241.948 seconds. Time includes request pacing. This one case provides no evidence that multi-agent improves quality. The remaining seven pairs are pending: the extended run stopped on a Gemini API request timeout during case 02 multi, despite the 90-second timeout. Completed reports are preserved; no further retry was attempted. Usage excludes failed attempts and earlier protocol experiments. Suggestions in model reports remain unverified and require operator review.
 
 ## What changes between modes?
 
