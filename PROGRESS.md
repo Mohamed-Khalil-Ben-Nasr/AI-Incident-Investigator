@@ -84,3 +84,4 @@
 
 - Followed a captured OpenTelemetry Demo checkout failure through four diagrams, runbook retrieval, tool permissions, report validation and evaluation. Added a code reading path and an ambiguous incident exercise.
 - Verified local rules on captured case 09 (payment) and synthetic case 07 (inconclusive), trace export and local keyword search. Checked internal links and anchors. No new live calls or scripted SDK tests. Mermaid rendering remains visually unchecked.
+- Expanded the walkthrough with the dashboard request path, rules criteria, component trade-offs, debugging and rebuild sequence. Verified 65 relative links and anchors. In-process FastAPI TestClient replay via POST /investigate returned payment for 09 and no suspect for 07. No live model calls.

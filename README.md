@@ -2,7 +2,7 @@
 
 A customer sees **“Checkout failed.”** Which service should the on-call engineer investigate first? This Python project follows a request across services, looks up troubleshooting guides and produces a diagnosis you can check against the original evidence.
 
-[Try the demo](#try-the-demo) · [Follow one order](#follow-one-order) · [Understand the agents](#how-the-agents-investigate) · [Connect your system](#connect-your-system) · [Read the results](#what-the-tests-tell-us) · [Study the code](#study-the-code)
+[Try the demo](#try-the-demo) · [Follow one order](#follow-one-order) · [Map the components](#how-the-pieces-fit-together) · [Understand the agents](#how-the-agents-investigate) · [Connect your system](#connect-your-system) · [Read the results](#what-the-tests-tell-us) · [Study the code](#study-the-code)
 
 ## Try the demo
 
@@ -49,6 +49,54 @@ Read the diagram from the bottom up to investigate. The customer sees an order f
 
 The [capture notes](docs/telemetry.md) explain a bug we found here. Keeping the first 64 spans dropped the failed charge. The selector now prioritizes errors and their callers. If capture loses a critical observation, even a very good model can't inspect it.
 
+## How the pieces fit together
+
+If you're learning to build this, start with the smallest useful question. **Given a file describing a failed order, can a Python function name a suspect and show its work?** Everything else makes that function easier to feed, extend, inspect or test.
+
+### What happens when I click Run locally?
+
+```mermaid
+flowchart TD
+    UI["Browser sends a snapshot"] --> API["FastAPI checks the input with Pydantic"]
+    API --> E["Engine starts one investigation"]
+    CLI["CLI reads a snapshot from disk"] --> E
+    E --> A["Python rules choose checks"]
+    A --> T["Evidence tools"]
+    S["Snapshot with spans, metrics and logs"] --> T
+    K["SQLite runbook index"] --> T
+    T -->|Observations| A
+    T -->|Record returned IDs and data| J["Temporary journal"]
+    A --> D["Proposed diagnosis"]
+    D --> V["Engine validates citations"]
+    J --> V
+    V --> R["Report with evidence and call history"]
+```
+
+Follow the payment span through these steps. You can pause at any row and open the code that handles it.
+
+| Step | Component and responsibility | Why it matters |
+| --- | --- | --- |
+| 1. Start | [Browser JavaScript](src/incident_investigator/static/app.js) sends the selected snapshot to `POST /investigate`. Uvicorn runs the [FastAPI app](src/incident_investigator/api.py). | The browser needs a way to call Python. The [command line](src/incident_investigator/cli.py) can skip HTTP and call the same engine directly. |
+| 2. Check the input | [Pydantic models](src/incident_investigator/models.py) turn JSON into a typed `Snapshot`. | Capture, replay and the dashboard must agree on the shape of a span before any code follows its parent ID. |
+| 3. Start a run | [`engine.run`](src/incident_investigator/engine.py) creates a run ID, temporary journal and tools, then selects the investigator. | We can swap rules for an agent while keeping the evidence interface and final checks consistent. |
+| 4. Gather evidence | [`Tools`](src/incident_investigator/tools.py) offers five read-only operations. Four look at the snapshot. One searches documentation. | A single interface lets us record exactly what each investigator saw, including which payment spans it fetched. |
+| 5. Decide | [`analyst.investigate`](src/incident_investigator/analyst.py) follows failing requests and looks for corroboration. | Checkout and payment can both report the same failure. Counting errors alone could blame the caller. |
+| 6. Verify and display | [`validate_citations`](src/incident_investigator/engine.py) resolves cited IDs against observed rows. The dashboard renders the report. | A reviewer can open the exact charge behind a claim. An invented span ID fails validation. |
+
+**Why two SQLite databases?** The runbook index persists across runs so unchanged guides can be reused. The journal lives for one investigation so a citation from yesterday's run cannot pass just because it was seen yesterday. SQLite also coordinates writes from specialist processes. When the temporary directory disappears, the exported report still contains the cited evidence and call history.
+
+### How do the rules decide?
+
+Imagine that checkout and its payment call both failed. The rules skip a parent with a failing child and inspect the downstream operation. They then ask how much independent support there is for each suspect.
+
+| What the trace shows | Additional evidence required by the rules |
+| --- | --- |
+| Failed operation, even one as fast as 1.1 ms | A matching error log **or** an anomalous metric for that service |
+| Successful operation taking at least 500 ms | A matching error log **and** an anomalous metric |
+| Successful operation under 500 ms | Ignored as a candidate |
+
+Exactly one qualifying service gives a likely diagnosis. With zero or several, the rules return `inconclusive`. These are design choices you can test. A service with a normal response time of 20 ms could be in serious trouble at 400 ms and escape the slow-operation check. That limitation is a reason to compare against other approaches.
+
 ## Where the evidence comes from
 
 The project separates **what happened during this incident** from **what engineers know about this system**. They change at different rates and answer different questions.
@@ -71,7 +119,13 @@ flowchart TB
     I --> J["Inspect report and evidence"]
 ```
 
-**Capture.** Jaeger supplies traces and candidate services. Prometheus supplies metrics such as error rate and latency, with the preceding equal-length window as a baseline. OpenSearch supplies logs. The [capture adapters](src/incident_investigator/telemetry/__init__.py) turn them into timestamped observations with unique IDs.
+**Capture.** Docker Compose runs the demo services and their monitoring infrastructure together. OpenTelemetry instrumentation produces signals as requests move between services. The [capture adapters](src/incident_investigator/telemetry/__init__.py) use HTTPX to query three different systems and convert the responses into observations with unique IDs.
+
+| Question | Where we look | What would be missing without it? |
+| --- | --- | --- |
+| Is this unusual? | [Prometheus](src/incident_investigator/telemetry/prometheus.py) compares metrics with the previous equal-length window. | One failed request can't tell you whether the error rate jumped across the service. |
+| Which downstream call failed? | [Jaeger](src/incident_investigator/telemetry/jaeger.py) supplies spans, their parent IDs and candidate services. | An error-rate chart alone can't connect this checkout to this payment call. |
+| What did the service report? | [OpenSearch](src/incident_investigator/telemetry/opensearch.py) supplies log messages, sometimes linked by trace ID. | A span may record only a failure flag. Logs can add an exception or a more specific reason. |
 
 **Replay.** The snapshot freezes those observations. Both agents can investigate the same failure even after the application recovers. During replay, telemetry queries read that file. A live model run can still use a saved snapshot.
 
@@ -97,6 +151,18 @@ flowchart TD
 3. **Merge.** The scores use different scales. Reciprocal rank fusion adds `1 / (60 + rank)` for each list a passage appears in. A passage ranked second in both lists can beat a passage ranked first in just one.
 4. **Return.** Optionally rerank the candidates against the query. The agent can cite the resulting passages and check their suggestions against telemetry.
 
+### Where does the vector database fit?
+
+Suppose the alert says “card declined” and the guide says “authorization rejected.” A keyword search may miss the guide. An embedding model maps each passage and the query to lists of numbers so similar meanings can rank close together. Here are the three ways the [retrieval code](src/incident_investigator/knowledge/providers.py) can handle the search.
+
+| Backend | What runs where | Why choose it? |
+| --- | --- | --- |
+| `local` | SQLite FTS5 indexes words and BM25 ranks matches. Optional character trigrams compare overlapping pieces of text. | Fast offline baseline. Trigrams help with spelling overlap but have no learned understanding of meaning. |
+| `fastembed` | A local model embeds text. Python compares the query with every eligible vector using cosine similarity. | Learn semantic search without a hosted index. Scanning every vector gets more expensive as the collection grows. |
+| `pinecone` | A hosted index embeds and searches documents. SQLite still handles the keyword side of hybrid search. | Offload vector search and embedding inference. Each remote query adds network latency and sends data to a provider. |
+
+**Why rerank after searching?** Search narrows the corpus to a shortlist. A neural reranker reads the query and each candidate together, which lets it judge their relationship in more detail. Doing that for every passage would be expensive. It also can't recover a guide that never made the shortlist.
+
 Try the default local keyword search first. Then compare the [measured retrieval strategies](docs/retrieval.md).
 
 ```sh
@@ -115,6 +181,13 @@ The **model** chooses what to ask next. The **harness** is the code that sends r
 | `fixed` | Python prepares the same kinds of evidence for one model response. | Whether the model can interpret a supplied packet |
 | `single` | One lead chooses tools for up to 12 turns. | Whether following leads helps |
 | `multi` | Three specialists investigate concurrently, then a lead reviews their findings. | Whether dividing the work justifies more calls |
+
+### Which part is actually AI?
+
+- **The model** reads the available evidence and generates a tool request or diagnosis. Gemini and OpenAI are alternative providers. The saved Codex example used the [Codex CLI](src/incident_investigator/codex.py) with evidence already selected by Python.
+- **The OpenAI client** sends requests to the configured provider. Google accepts the compatible request format, which is why you see OpenAI imports in a Gemini experiment.
+- **The [Agents SDK and orchestration code](src/incident_investigator/agents/__init__.py)** manage conversations and repeat the call, tool execution and response cycle. Python decides which specialists start and when the lead receives their findings.
+- **MCP** connects the agent loop to the same evidence functions the rules call directly. It describes the available operations and their arguments so each specialist can discover its permitted tools. The model never needs database credentials to ask for a trace.
 
 ### One agent's tool loop
 
@@ -224,7 +297,17 @@ The team used more requests for the same score. Both struggled when the right an
 
 The [rules baseline](benchmarks/results/rules.json) matched 8/8 on these development fixtures. The rules explicitly decline to diagnose when zero or multiple services meet their criteria. New fault families and independent labels are needed to judge how well any approach generalizes.
 
+### How would I debug a wrong answer?
+
+1. **Capture** — Is the failed span even in the JSON? If it was dropped, inspect the time window and span selection.
+2. **Investigation** — Is the span in the snapshot but missing from the citations? A missing citation alone doesn't tell you whether the investigator saw it. Check the tool calls and service filters. For a missing guide, try the same query with `investigator search`.
+3. **Decision** — Did the investigator see the right evidence and still blame checkout? Inspect the rules or agent instructions. Improving the vector index won't fix a misread span.
+4. **Evaluation** — Did the report pass validation but disagree with the expected answer? Check the [scorer](src/incident_investigator/benchmark.py) and label. Citation checks and diagnosis accuracy answer different questions.
+5. **Performance** — Did the right answer take too long? The [OpenTelemetry exporter](src/incident_investigator/tracing.py) records spans for the investigation itself. Compare tool timings with total runtime before blaming retrieval.
+
 ## Study the code
+
+**If you were rebuilding this from scratch**, first load case 09, follow parent IDs and print the failed downstream span. Then add corroboration and make case 07 return no single suspect. Add runbook search once you have a diagnosis to explain. Finally, replace the hardcoded choice of checks with a model and compare both versions on the same snapshots. At each step you have a working program and a specific reason to add the next piece.
 
 Start with a local replay. The report records the investigation's tool calls. The optional OpenTelemetry file measures the investigator itself, separate from the checkout trace it examines.
 
@@ -256,7 +339,7 @@ uv run investigator benchmark --out .investigator/rules.json
 uv run investigator evaluate-retrieval --out .investigator/local.json
 ```
 
-The SDK tests use scripted responses and real MCP subprocesses. They check behavior such as tool permissions and error handling. Live OpenAI model evaluation remains pending API credits. The [FastAPI docs](http://127.0.0.1:8000/docs) are available while the dashboard server runs.
+`uv` manages the Python environment and locked dependencies. Pytest runs the checks. Ruff checks style and common code mistakes. The SDK tests use scripted responses and real MCP subprocesses. They check behavior such as tool permissions and error handling. Live OpenAI model evaluation remains pending API credits. The [FastAPI docs](http://127.0.0.1:8000/docs) are available while the dashboard server runs.
 
 </details>
 
