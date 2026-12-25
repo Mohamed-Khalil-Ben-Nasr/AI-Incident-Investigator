@@ -4,6 +4,8 @@ A customer clicks **Place order** and sees **Checkout failed**. Should the check
 
 This Python application follows a request across services, searches the team's troubleshooting guides and produces a diagnosis with clickable evidence. When several explanations fit, it should say what information is missing.
 
+[Run the demo without API keys](#2-replay-the-snapshot-with-python) · [Compare single and team results](#6-test-whether-delegation-helped) · [Explore the two harnesses](docs/harnesses.md)
+
 ## The architecture at a glance
 
 The investigator needs two inputs. A **snapshot** records what happened during one incident. A **runbook** is a guide an engineer wrote about how to troubleshoot a service. You capture a new snapshot for each incident and reuse the guides.
@@ -219,9 +221,18 @@ These were live Gemini calls on synthetic data. The Docker capture in case 09 is
 
 ### Would a different harness help?
 
-To separate the effect of the harness from the effect of delegation, we added **32 new synthetic incidents**. Each case gets four investigations, switching between OpenAI Agents and Antigravity in both single and team mode. Gemini, role budgets, evidence and scoring stay fixed.
+We added [32 new synthetic incidents](benchmarks/heldout/incidents.json) to test whether changing the software that runs the agent changes the diagnosis. For each incident, we run one agent and a team under each SDK. Both use **Gemini 3.1 Flash Lite**, the same Pinecone hybrid search, evidence, role budgets and scoring rules.
 
-The [local rules baseline](benchmarks/results/rules-heldout.json) matched 28/32. The live experiment is still in progress. One early lesson comes from [case 14](benchmarks/heldout/snapshots/14.json). Both teams cited relevant PostgreSQL evidence, but neither matched the diagnosis. Finding a signal and identifying the cause are separate skills. [Follow the harness experiment](docs/harnesses.md) to see how each is measured.
+**Partial live results · 22 of 128 investigations saved.** Gemini's daily free-tier limit paused the run. Each row counts only incidents that both harnesses finished in that mode. The teams finished case 15 first, which gives them one extra pair.
+
+| Correct service and status | OpenAI Agents SDK | Google Antigravity SDK |
+| --- | ---: | ---: |
+| Single agent | 2/5 | 2/5 |
+| Team of specialists and a lead | 2/6 | 3/6 |
+
+One case separates the teams. That's too little evidence to recommend a harness. In [case 14](benchmarks/heldout/snapshots/14.json), both teams cited relevant PostgreSQL evidence, yet neither matched the diagnosis. Finding a signal and identifying the cause are separate skills.
+
+The [deterministic rules](benchmarks/results/rules-heldout.json) finished all 32 cases and matched 28 using local search. The [live results](benchmarks/results/harnesses-gemini.json) cover a smaller sample. [Follow a case through both SDKs](docs/harnesses.md) to see how the adapter works, how we score rejected reports and how to reproduce the experiment.
 
 ## 7. Debug the investigator itself
 
