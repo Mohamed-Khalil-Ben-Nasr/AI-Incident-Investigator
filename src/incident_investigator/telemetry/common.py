@@ -12,6 +12,10 @@ import httpx
 MAX_BYTES = 4 * 1024 * 1024
 
 
+class ResponseTooLarge(ValueError):
+    """A smaller query may fit within the response budget."""
+
+
 def request(client: httpx.Client, url: str, *, params=None, body=None) -> dict:
     """Cap decompressed responses even if a backend ignores the query limit."""
     method = "GET" if body is None else "POST"
@@ -20,7 +24,7 @@ def request(client: httpx.Client, url: str, *, params=None, body=None) -> dict:
         payload = bytearray()
         for chunk in response.iter_bytes(chunk_size=65536):
             if len(payload) + len(chunk) > MAX_BYTES:
-                raise ValueError("Response too large")
+                raise ResponseTooLarge("Response too large")
             payload.extend(chunk)
     data = json.loads(payload)
     if not isinstance(data, dict):

@@ -15,6 +15,7 @@ header button {background:transparent;color:white;border-color:#536766}
 header button:hover,header button:focus-visible {background:#274844;border-color:#8ea7a1}
 #save {color:#193830;background:#bdf17c;border-color:#bdf17c}
 .toolbar {margin:24px 0 32px}
+.settings {flex-wrap:wrap;margin-bottom:8px}
 .toolbar label,.eyebrow {font-weight:650;text-transform:uppercase;font-size:12px;letter-spacing:1.35px;color:var(--accent)}
 .toolbar label {color:var(--muted)}
 #cases {max-width:65%;text-overflow:ellipsis;min-width:0}
@@ -79,3 +80,20 @@ footer {padding:12px 0 32px}
   .lane,.mono {font-size:11px}
   .layout {margin-top:18px}
 }
+
+.switch {margin:22px 0}
+.switch [aria-pressed=true] {background:var(--ink);color:white}
+#fields {border:0;margin:0;padding:0;min-width:0}
+.inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px}
+#setup label {display:block;font-weight:550;font-size:14px;margin-top:10px;min-width:0}
+#setup input {display:block;width:100%;padding:10px;border:1px solid #cbd6d2;border-radius:7px;margin-top:5px;font:400 14px system-ui;color:var(--ink);background:white}
+#setup input:focus {outline:2px solid var(--accent)}
+#setup hr {margin:20px 0}
+.load {margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.load button {color:var(--accent);background:#eff6f4}
+#counts:not(:empty) {margin-top:14px;font-weight:550}
+#controls {margin:18px 0}
+#controls .settings {margin:12px 0}
+#configuration {display:inline-block;margin:8px}
+@media(max-width:650px){.switch button{flex:1;padding:8px}.settings{display:grid;grid-template-columns:auto minmax(0,1fr)}#configuration{margin-left:0}}
+#clearGuides {margin-top:8px} #overview {scroll-margin-top:22px}

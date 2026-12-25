@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import httpx
 
-from .common import evidence_id, request, summary, trace_id
+from .common import ResponseTooLarge, evidence_id, request, summary, trace_id
 
 MAX_SPANS = 100
 
@@ -43,16 +43,19 @@ def _span(service: str, item: dict) -> dict:
 def spans(
     client: httpx.Client, url: str, start: datetime, end: datetime, service: str
 ) -> list[dict]:
-    response = request(
-        client,
-        f"{url}/api/v3/traces",
-        params={
-            "query.service_name": service,
-            "query.start_time_min": start.isoformat(),
-            "query.start_time_max": end.isoformat(),
-            "query.num_traces": 5,
-        },
-    )
+    # Five recent traces can all be health checks. Sample more requests when
+    # possible, but keep the same response size and final span limits.
+    params = {
+        "query.service_name": service,
+        "query.start_time_min": start.isoformat(),
+        "query.start_time_max": end.isoformat(),
+        "query.num_traces": 20,
+    }
+    try:
+        response = request(client, f"{url}/api/v3/traces", params=params)
+    except ResponseTooLarge:
+        params["query.num_traces"] = 5
+        response = request(client, f"{url}/api/v3/traces", params=params)
     by_id = {}
     for group in response["result"].get("resourceSpans", []):
         attributes = group["resource"].get("attributes", [])

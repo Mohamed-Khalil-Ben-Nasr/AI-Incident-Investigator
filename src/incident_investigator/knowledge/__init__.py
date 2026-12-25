@@ -52,11 +52,12 @@ def passages(root: Path):
 
 
 class Knowledge:
-    def __init__(self, docs: Path, db: Path, mode: str = "local"):
+    def __init__(self, docs: Path, db: Path, mode: str = "local", *, namespace: str | None = None):
         self.docs = Path(docs)
         self.db = Path(db)
         self.mode = mode
-        self.remote = Pinecone() if mode == "pinecone" else None
+        self.namespace = namespace
+        self.remote = Pinecone(namespace) if mode == "pinecone" else None
         self.dense = Dense(self.db.parent / "models") if mode == "fastembed" else None
         if mode not in DEFAULTS:
             raise ValueError(f"Unknown retrieval mode: {mode}")

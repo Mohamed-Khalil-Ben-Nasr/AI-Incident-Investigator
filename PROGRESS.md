@@ -113,3 +113,37 @@
 - Case 15 single again hit RateLimitError. A text request succeeding did not guarantee capacity for a full investigation. Saving 22 outcomes and pausing for quota recovery. Extended quota classification to list-wrapped errors. All 71 offline tests passed. No scoring changes.
 - After a longer cooldown the structured quota category identified a daily limit on case 15 single. No further requests until the next quota day. The five paired single cases currently score 2/5 for both SDKs. Six team pairs score 2/6 for OpenAI Agents and 3/6 for Antigravity. Partial results only.
 - Saved the comparison for resumption after the free-tier reset. No new live calls during the pause. Updated README and docs/harnesses.md with the partial scores, the reason for unequal pair counts and the PostgreSQL example from case 14. The completed eight-case development experiment remains separate.
+
+
+## Dashboard connected to AI investigations
+
+- Added explicit local rules, single-agent and specialist-team choices. The AI path uses the existing engine, OpenAI Agents SDK or Google Antigravity, MCP tools and report validator. Gemini is the default server-selected provider; OpenAI remains supported. Credentials stay on the server. Browser search choices are local BM25 and Pinecone hybrid.
+- Added background jobs and polling, one active AI job, a 20-minute deadline, bounded temporary reports and safe failure messages. Choosing a case never starts a model call. Saved reports remain labeled. This is a single-worker localhost workflow.
+- Verified 80 canonical offline tests, excluding pre-existing duplicate files ending in ' 2.py'. New tests cover both modes and harness routing, configuration, invalid input, redacted failures, concurrency and API-to-real-SDK-to-real-MCP investigation with scripted model replies. An initial restricted run failed four loopback tests; rerunning with loopback permission passed. Used absolute PYTHONPATH to test source because the installed non-editable package is stale.
+- Browser verified actual deterministic replay of captured case 09 identifies payment. Separately simulated model job responses to verify settings, polling, report display, failure display and restored controls. These simulations and scripted SDK tests are not live model quality evidence. No new Gemini or Pinecone calls. Saved live benchmark remains 22/128, awaiting daily quota recovery.
+- README and docs/setup.md explain live dashboard startup, architecture and limitations. Ruff lint/format, JavaScript syntax and diff checks passed. No commit or push for this checkpoint.
+
+- Follow-up screenshot showed Failed to fetch. Neither port 8000 nor 8011 had a listening backend. Started the source server on 127.0.0.1:8000 with the existing .env and left it running. Replaced generic browser fetch failures with explicit server-start guidance. No live provider calls initiated.
+
+- Verified browser export/import round trip for captured case 09. Export creates incident-report.json; importing it restores payment diagnosis and disables investigation because a report is not a complete snapshot. Documented runbooks vs snapshot vs report, how to reopen JSON, and the symptom/service/time-window input flow in docs/setup.md. No new model calls.
+
+## Guided dashboard and report round trip
+
+- Added New investigation, per-request telemetry URLs, partial failure feedback, UTC window validation and optional Markdown guides mapped to services. Rules and agent jobs use isolated temporary local indexes for uploads. Replays retain existing retrieval choices.
+- Browser test against local HTTP fixtures through the real adapters collected two spans, three metrics and one log. Local rules identified payment. Exported incident-report.json, reloaded and reopened it with the same six citations including the unique uploaded guide passage. Verified partial and total outages and stale evidence invalidation.
+- 82 canonical offline tests passed, including scripted API coverage for guided jobs and cleanup. This browser test used synthetic telemetry, separate from captured Docker demo replays. No live model or Pinecone calls. Local server only, compatible unauthenticated telemetry required.
+
+## Live Docker demo and guided Pinecone search
+
+- Ran the official OpenTelemetry Demo 3.2.0 with generated traffic. Healthy sample had no failed spans. Enabled the payment fault, captured checkout on 2026-12-25 from 04:16:36 to 04:19:37 UTC, restored the flag and shut down the test stack. The incident prompt did not name the injected fault.
+- The first five Jaeger traces were all health checks. Expanded the sample to 20, with a five-trace fallback above 4 MiB and the existing 100-span cap. The dashboard then loaded 100 spans, 32 logs and 16 metrics. Checkout errors rose from 0% to 19% and payment errors from 0% to 100%. Six failed payment spans contained Invalid token.
+- Enabled Pinecone hybrid retrieval for guided AI runs. Scoped Markdown uploads to a random namespace per job, passed it to MCP, checked search readiness and requested deletion by document ID on exit. Cleanup is best effort. Unrelated shared documents stay outside the job namespace.
+- Independent live MCP check on the capture exercised all five tools. Three guides produced six hosted passages, search returned the charge handler guide and an independent post-cleanup search returned no matches. This check used no model. All 85 offline tests passed, including scripted quota failure and oversized trace fallback.
+- Live dashboard attempt with Gemini 3.1 Flash Lite, OpenAI Agents SDK specialist team and Pinecone hybrid reached MCP tool calls, then stopped with DailyRateLimitError. Job reported upload_removed=true (delete request accepted). No validated AI diagnosis or report export. No retries or fallback to rules.
+- Added Save inputs to preserve evidence and service-mapped guides without connection settings. Replayed the saved Docker capture response in a browser after teardown, downloaded and reopened the inputs. Validated all 148 observations and all three guides against the original data. Intercepted the replay request before dispatch to verify multi, openai-agents and pinecone without spending quota. Reinstalled local package and reran all 85 automated tests successfully.
+
+## Dashboard release and reproducibility checks
+
+- Updated the README, setup guide and walkthrough with the guided workflow, local and hosted search, retry inputs, report export and test boundaries. Replayed case 09 in the browser with local rules and refreshed the screenshot showing the payment rejection.
+- Documented 27% fewer tokens and 48% fewer requests for the single agent on five matched synthetic faults with the same OpenAI Agents SDK harness. The separate harness comparison remains partial at 22/128. No new live model calls for this release.
+- Tested a clean export of the staged code. All 85 offline tests passed, including scripted SDK and MCP coverage. Ruff lint, formatting and JavaScript syntax passed. Local rules matched 8/8 development cases and BM25 achieved recall@3 of 1.0 over 20 queries. Private captures and credentials stayed outside Git.

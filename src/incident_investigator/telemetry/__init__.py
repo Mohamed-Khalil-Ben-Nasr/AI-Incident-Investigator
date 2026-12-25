@@ -14,7 +14,9 @@ from .opensearch import logs
 from .prometheus import metrics, queries
 
 
-def capture(start: datetime, end: datetime, service: str) -> list[dict]:
+def capture(
+    start: datetime, end: datetime, service: str, *, endpoints=None, issues=None
+) -> list[dict]:
     """Return JSON-ready evidence, retaining partial results if a backend fails."""
     start, end = utc(start), utc(end)
     if not timedelta(0) < end - start <= timedelta(hours=1):
@@ -26,6 +28,10 @@ def capture(start: datetime, end: datetime, service: str) -> list[dict]:
     jaeger = os.getenv("JAEGER_URL", "http://127.0.0.1:8080/jaeger/ui").rstrip("/")
     prometheus = os.getenv("PROMETHEUS_URL", "http://127.0.0.1:9090").rstrip("/")
     opensearch = os.getenv("OPENSEARCH_URL", "http://127.0.0.1:9200").rstrip("/")
+    if endpoints is not None:
+        jaeger, prometheus, opensearch = (
+            endpoints[k] for k in ("jaeger", "prometheus", "opensearch")
+        )
     failures = []
 
     def collect(label, fetch, url, *args):
@@ -69,9 +75,12 @@ def capture(start: datetime, end: datetime, service: str) -> list[dict]:
         detail = ", ".join(failures)
         if len(failures) == len(expressions) + 2:
             raise RuntimeError(f"All telemetry queries failed. Check endpoint settings. {detail}")
-        warnings.warn(
-            f"Partial telemetry capture. Failed queries: {detail}", RuntimeWarning, stacklevel=2
-        )
+        if issues is not None:
+            issues.extend(failures)
+        else:
+            warnings.warn(
+                f"Partial telemetry capture. Failed queries: {detail}", RuntimeWarning, stacklevel=2
+            )
 
     unique = {row["id"]: row for row in [*trace_rows, *samples, *events]}
     return sorted(unique.values(), key=lambda row: (row["timestamp"], row["id"]))

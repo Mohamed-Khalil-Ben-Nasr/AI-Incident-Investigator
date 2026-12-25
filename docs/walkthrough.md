@@ -20,7 +20,7 @@ uv run investigator run examples/incidents/07.json --out .investigator/ambiguous
 
 ![Incident dashboard](dashboard.png)
 
-### What happens when I click Run locally?
+### What happens when I select Local rules and click Investigate?
 
 ```mermaid
 flowchart TD

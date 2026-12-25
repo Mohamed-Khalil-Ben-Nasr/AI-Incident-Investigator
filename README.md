@@ -2,9 +2,11 @@
 
 A customer clicks **Place order** and sees **Checkout failed**. Should the checkout team roll back their release, or did a downstream service reject the order?
 
-This Python application follows a request across services, searches the team's troubleshooting guides and produces a diagnosis with clickable evidence. When several explanations fit, it should say what information is missing.
+**AI Incident Investigator** traces failures across microservices. Its JavaScript dashboard and Python/FastAPI backend let you connect telemetry, upload troubleshooting guides and inspect a diagnosis down to the individual log, metric, trace span or runbook passage that supports it.
 
-[Run the demo without API keys](#2-replay-the-snapshot-with-python) · [Compare single and team results](#6-test-whether-delegation-helped) · [Explore the two harnesses](docs/harnesses.md)
+[Try a captured incident](#2-replay-the-snapshot-with-python) · [Connect your system](#investigate-your-own-incident) · [See the benchmarks](#6-test-whether-delegation-helped) · [Compare harnesses](#would-a-different-harness-help)
+
+> **Did a team of agents help?** In a [live Gemini benchmark](#6-test-whether-delegation-helped), a single agent and a four-agent team each scored **5/8** on synthetic incidents. On the five faults both identified, the single agent used **27% fewer tokens** and **48% fewer model requests**. Both used the OpenAI Agents SDK.
 
 ## The architecture at a glance
 
@@ -12,14 +14,14 @@ The investigator needs two inputs. A **snapshot** records what happened during o
 
 ```mermaid
 flowchart TB
-    A["Running application"] --> B["Capture traces, metrics and logs"]
+    A["Running application"] --> B["Jaeger · Prometheus · OpenSearch"]
     B --> C["Incident snapshot"]
-    D["Markdown runbooks"] --> E["Index passages"]
-    E --> F["Searchable guides"]
-    C --> G["Read-only evidence tools"]
+    D["Markdown runbooks"] --> E["Split and index passages"]
+    E --> F["SQLite keyword search + optional vectors"]
+    C --> G["Five read-only Python tools"]
     F --> G
-    G --> H["Python rules or AI agents"]
-    H --> I["Validate diagnosis and citations"]
+    G --> H["Local rules or AI agents via MCP"]
+    H --> I["Check report structure and citations"]
     I --> J["Dashboard or JSON report"]
 ```
 
@@ -66,9 +68,33 @@ cd AI-Incident-Investigator
 uv run --frozen --no-editable investigator serve
 ```
 
-Open the [dashboard](http://127.0.0.1:8000) and select **09 · Some customers report failed orders**. Choosing a numbered case runs the Python rules. Click the 1.1 ms payment span to inspect the rejection.
+Open the [dashboard](http://127.0.0.1:8000) while the server is running.
 
-### What happens when you click Run locally?
+1. Under **Examples & reports**, select **09 · Some customers report failed orders**.
+2. Keep **Local rules** selected and click **Investigate**. Expect **payment** as the likely source.
+3. Click citation `T37062446f2576902` to see the **1.1 ms** payment rejection. Compare it with the **Saved Codex report · OpenTelemetry Demo** entry to see how a model interpreted the same evidence.
+
+Selecting a saved report displays an earlier result. Replaying the example with local rules makes no model calls.
+
+![The dashboard identifies payment as the likely source and shows the checkout trace, clickable citations and suggested checks](docs/dashboard.png)
+
+### Investigate your own incident
+
+Choose **New investigation**. The dashboard guides you through one incident at a time.
+
+1. **Connect telemetry.** Enter trusted Jaeger, Prometheus and OpenSearch base URLs. The server needs access to [compatible, unauthenticated endpoints](docs/telemetry.md#connect-an-existing-service).
+2. **Add runbooks.** Choose Markdown files and match each to its service. For a checkout issue, include guides for dependencies such as payment. You can skip this step.
+3. **Describe the incident.** Enter “Why did some orders fail?”, the affected service (`checkout`) and a UTC window of up to one hour. Click **Load evidence**. Check the counts and any source errors before continuing.
+4. **Investigate.** Start with local rules, or [enable AI on the server](docs/setup.md#run-ai-investigations-from-the-dashboard) and choose a single agent or specialist team, a harness and a search method. Click **Investigate**, then open the citations to check the diagnosis.
+
+| To keep… | Click | Reopen with **Open JSON** to… |
+| --- | --- | --- |
+| Evidence and guides | **Save inputs** → `incident-inputs.json` | Retry or compare settings without reconnecting |
+| A completed diagnosis and its citations | **Export report** → `incident-report.json` | Read the report without rerunning it |
+
+Keep the server on localhost and both files private. AI providers can receive incident evidence and retrieved passages. Pinecone receives uploaded guides and search queries when enabled. Review the [guided setup and data limits](docs/setup.md#guided-setup-in-the-dashboard) before using sensitive data.
+
+### What happens when you investigate with local rules?
 
 ```mermaid
 sequenceDiagram
@@ -136,6 +162,14 @@ A neural **reranker** can then read each shortlisted passage together with the q
 We now have tools for gathering evidence and searching guides. The next design choice is **who decides which tool to call next**.
 
 In `fixed` mode, Python gathers a packet and asks a model to interpret it once. That's how we produced the [saved Codex report for case 09](examples/reports/demo-codex.json). In `single` mode, the model can change direction after each result.
+
+**The dashboard also runs live agents.** Start the server with credentials loaded, choose **AI · single agent** or **AI · specialist team**, select the harness and runbook search, then click **Investigate**. FastAPI starts a background investigation using the same engine as the CLI. The browser polls its status and displays the validated report, evidence and tool activity when it finishes. Keys stay on the server.
+
+The [dashboard setup guide](docs/setup.md#run-ai-investigations-from-the-dashboard) shows how to configure Gemini or OpenAI. If the provider fails, the dashboard reports the error. **Save inputs** lets you retry later with the same evidence.
+
+### How do uploaded guides reach an agent?
+
+[Each guided investigation](src/incident_investigator/guided.py) builds a temporary SQLite index for its own guides. With **Pinecone hybrid**, the server also writes passages to a unique namespace and checks that a passage is searchable before starting the model. The MCP server uses that same namespace. When the job ends, even on failure, the app requests deletion of the uploaded passages. Cleanup is best effort.
 
 ### How a tool call works
 
@@ -213,11 +247,9 @@ We ran both modes with the OpenAI Agents SDK and Pinecone hybrid search on eight
 | Model requests on five matched fault cases | 46 | 88 |
 | Tokens on those five cases | 83,301 | 113,655 |
 
-**Delegation used more requests for the same score.** Both modes found the five faults. On the ambiguous cases, five reports failed validation and one passed while blaming the wrong service. The Python rules matched all eight development labels. We need independent cases before drawing broader conclusions.
+**Both modes found all five faults.** Neither correctly withheld a diagnosis on the other three incidents. On the ambiguous cases, five reports failed validation and one passed while blaming the wrong service. The Python rules matched all eight development labels. We need independent cases before drawing broader conclusions.
 
-The [comparison runner](scripts/compare_agents.py) saves progress after each outcome. The usage rows compare only the five cases with valid reports from both modes. They exclude failed attempts and measure resource use, so they can't tell you the total bill.
-
-These were live Gemini calls on synthetic data. The Docker capture in case 09 is a separate experiment. Offline SDK tests use scripted model replies to exercise the tool loop without measuring model quality.
+The [comparison runner](scripts/compare_agents.py) saves progress after each outcome. The [saved results](benchmarks/results/agents-gemini.json) include one additional valid but incorrect team report. The two usage rows count only the five incidents with valid reports from both modes. They exclude failed attempts. See the [evaluation notes](docs/evaluation.md) for scoring and retrieval results.
 
 ### Would a different harness help?
 
@@ -233,6 +265,27 @@ We added [32 new synthetic incidents](benchmarks/heldout/incidents.json) to test
 One case separates the teams. That's too little evidence to recommend a harness. In [case 14](benchmarks/heldout/snapshots/14.json), both teams cited relevant PostgreSQL evidence, yet neither matched the diagnosis. Finding a signal and identifying the cause are separate skills.
 
 The [deterministic rules](benchmarks/results/rules-heldout.json) finished all 32 cases and matched 28 using local search. The [live results](benchmarks/results/harnesses-gemini.json) cover a smaller sample. [Follow a case through both SDKs](docs/harnesses.md) to see how the adapter works, how we score rejected reports and how to reproduce the experiment.
+
+### What did we verify on the Docker demo?
+
+The synthetic benchmarks measure diagnosis quality against known labels. The [Docker tests](docs/telemetry.md#guided-dashboard-test) check whether the investigator can collect evidence from running services.
+
+- **Captured replay.** Local rules and a [saved Codex analysis](examples/reports/demo-codex.json) both identified payment in case 09.
+- **Fresh dashboard capture.** The OpenTelemetry Demo produced **100 spans, 32 logs and 16 metrics**. A separate MCP check retrieved the payment guide from six passages indexed in Pinecone.
+- **Live AI attempt.** The Gemini specialist team called tools through the OpenAI Agents SDK, then hit the daily quota before producing a validated report. We verified report export and reimport with local rules. The live AI export remains unverified.
+
+### Run the offline checks
+
+From the repository root, run the same checks used for the local baselines in [CI](.github/workflows/ci.yml).
+
+```sh
+uv sync --frozen --no-editable
+.venv/bin/pytest -q
+.venv/bin/investigator benchmark --out .investigator/results.json
+.venv/bin/investigator evaluate-retrieval --out .investigator/retrieval.json
+```
+
+The [dashboard tests](tests/test_dashboard_agents.py) exercise the API, SDK, MCP subprocess and citation checks using scripted model replies. The two evaluation commands score deterministic rules and local runbook search. None of these commands call a live model.
 
 ## 7. Debug the investigator itself
 

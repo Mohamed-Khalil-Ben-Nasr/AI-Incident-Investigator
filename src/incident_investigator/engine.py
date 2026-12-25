@@ -103,6 +103,9 @@ async def run(
             "--variant",
             variant,
         ]
+        # Each MCP specialist must query the same index as its parent.
+        if knowledge.namespace:
+            args.extend(["--namespace", knowledge.namespace])
         usage = {}
         incident = snapshot.incident
         if provider == "local":

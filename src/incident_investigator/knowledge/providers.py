@@ -65,10 +65,10 @@ class Dense:
 class Pinecone:
     """Integrated embeddings via Pinecone's Documents API, plus hosted reranking."""
 
-    def __init__(self):
+    def __init__(self, namespace=None):
         key = os.getenv("PINECONE_API_KEY")
         host = index_host(os.getenv("PINECONE_INDEX_HOST", ""))
-        namespace = os.getenv("PINECONE_NAMESPACE", "incident-runbooks")
+        namespace = namespace or os.getenv("PINECONE_NAMESPACE", "incident-runbooks")
         if not key:
             raise ValueError("Set PINECONE_API_KEY")
         if not re.fullmatch(r"[\w-]+", namespace):

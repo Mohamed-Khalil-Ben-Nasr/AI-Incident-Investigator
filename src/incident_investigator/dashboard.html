@@ -22,17 +22,67 @@
   </div>
 </div></header>
 <main class="wrap">
-  <div class="toolbar">
+  <nav class="switch" aria-label="Incident source">
+    <button id="own" aria-pressed="false">New investigation</button>
+    <button id="replay" aria-pressed="true">Examples &amp; reports</button>
+  </nav>
+  <form id="setup" hidden>
+    <fieldset id="fields">
+      <article>
+        <h3>1 · Connect telemetry</h3>
+        <p class="sub">Enter base URLs reachable from the investigator server. Use trusted services without authentication. Connections are checked when you load evidence.</p>
+        <div class="inputs">
+          <label>Jaeger · traces<input type="url" required id="jaeger" value="http://127.0.0.1:8080/jaeger/ui"></label>
+          <label>Prometheus · metrics<input type="url" required id="prometheus" value="http://127.0.0.1:9090"></label>
+          <label>OpenSearch · logs<input type="url" required id="opensearch" value="http://127.0.0.1:9200"></label>
+        </div>
+        <hr>
+        <h3>2 · Add runbooks <small class="sub">Optional</small></h3>
+        <p class="sub">Choose up to 10 Markdown files, 100 KB each. Match each guide to a service in your traces, including dependencies. Local search is the default. Pinecone sends the guides to a separate hosted namespace.</p>
+        <input id="guides" aria-label="Upload runbooks" type="file" multiple accept=".md">
+        <button type="button" id="clearGuides" hidden>Remove files</button>
+        <div id="mapping" class="inputs"></div>
+        <hr>
+        <h3>3 · Describe the incident</h3>
+        <label>What went wrong?<input required id="question" maxlength="1000" placeholder="Why did some checkout orders fail?"></label>
+        <div class="inputs">
+          <label>Affected service<input id="affected" required maxlength="128" placeholder="checkout"></label>
+          <label>Start (UTC)<input id="start" required type="datetime-local" step="1"></label>
+          <label>End (UTC)<input id="end" required type="datetime-local" step="1"></label>
+        </div>
+        <div class="load"><button>Load evidence</button> <span class="sub">Up to one hour · Read-only · No model calls</span></div>
+        <div id="counts" role="status"></div>
+        <div id="backup" hidden>
+          <button type="button" id="saveInputs">Save inputs</button>
+          <span class="sub">Includes evidence and runbooks. Keep private. Open JSON to retry later.</span>
+        </div>
+      </article>
+    </fieldset>
+  </form>
+  <div id="examples" class="toolbar">
     <label for="cases">Replay</label>
     <select id="cases" aria-label="Choose a case"></select>
-    <button id="run">Run locally</button>
   </div>
+  <div id="controls">
+  <div class="toolbar settings">
+    <label for="investigator">Investigator</label>
+    <select id="investigator"><option value="rules">Local rules</option><option value="single">AI · single agent</option><option value="multi">AI · specialist team</option></select>
+    <label for="harness">Harness</label>
+    <select id="harness"><option value="openai-agents">OpenAI Agents SDK</option><option value="antigravity">Google Antigravity</option></select>
+    <label for="retrieval">Runbook search</label>
+    <select id="retrieval"><option value="local">Local BM25</option><option value="pinecone">Pinecone hybrid</option></select>
+  </div>
+    <button id="run">Investigate</button>
+  <p class="sub" id="configuration"></p>
+  </div>
+  <p class="sub" id="progress" role="status" aria-live="polite" hidden></p>
   <p role="alert" id="error" hidden></p>
   <section id="overview" hidden>
     <div class="eyebrow" id="context"></div>
     <h1 id="symptom"></h1>
     <div class="sub" id="time"></div>
   </section>
+  <p class="sub" id="reportHelp" hidden></p>
   <div class="layout" id="result" hidden>
     <div>
       <article class="analysis">
@@ -63,6 +113,6 @@
       </article>
     </div>
   </div>
-  <footer>Read-only investigation · Times in UTC · Local runs use rules and the bundled runbooks</footer>
+  <footer>Read-only investigation · Times in UTC · AI investigations use your server's API quota</footer>
 </main>
 </body></html>

@@ -61,6 +61,7 @@ def parser():
         if name in {"run", "mcp"}:
             cmd.add_argument("snapshot", type=Path)
         if name == "mcp":
+            cmd.add_argument("--namespace", help="Isolated Pinecone namespace for this job")
             cmd.add_argument("--journal", type=Path, help=argparse.SUPPRESS)
         if name == "benchmark":
             cmd.add_argument("--cases", type=Path, default=Path("benchmarks/incidents.json"))
@@ -108,7 +109,7 @@ def execute(args):
         )
 
     db = args.db or Path(".investigator") / f"{args.retrieval}.db"
-    knowledge = Knowledge(args.docs, db, args.retrieval)
+    knowledge = Knowledge(args.docs, db, args.retrieval, namespace=getattr(args, "namespace", None))
     if args.command == "mcp":
         snapshot = Snapshot.model_validate_json(args.snapshot.read_bytes())
         with tempfile.TemporaryDirectory() as tmp:

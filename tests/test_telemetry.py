@@ -68,7 +68,7 @@ def test_captures_a_replayable_snapshot_with_dependencies(backend):
         if request.url.path == "/base/api/v3/traces":
             assert params["query.service_name"] == "checkout"
             assert params["query.start_time_min"] == START.astimezone(UTC).isoformat()
-            assert params["query.num_traces"] == "5"
+            assert params["query.num_traces"] == "20"
             rows = [
                 group(
                     "checkout", [span("root"), span("old", timestamp=START - timedelta(seconds=1))]
@@ -197,3 +197,22 @@ def test_sampling_limits_keep_failure_and_parent(backend):
 def test_invalid_windows_rejected_before_network(start, end):
     with pytest.raises(ValueError):
         capture(start, end, "checkout")
+
+
+def test_large_jaeger_sample_falls_back_to_five(monkeypatch):
+    from incident_investigator.telemetry.jaeger import spans
+
+    monkeypatch.setattr(common, "MAX_BYTES", 1024)
+    sizes = []
+
+    def reply(request):
+        sizes.append(request.url.params["query.num_traces"])
+        if sizes == ["20"]:
+            return httpx.Response(200, content=b"x" * 1025)
+        rows = [group("payment", [span("charge", failed=True)])]
+        return httpx.Response(200, json={"result": {"resourceSpans": rows}})
+
+    with httpx.Client(transport=httpx.MockTransport(reply)) as client:
+        rows = spans(client, "http://jaeger.test", START, END, "checkout")
+    assert sizes == ["20", "5"]
+    assert rows[0]["error"]
