@@ -52,7 +52,21 @@ The [manifest](../benchmarks/heldout/incidents.json) contains labels and explana
 
 **Pairing.** The [runner](../scripts/compare_harnesses.py) rotates execution order. A single-agent pair counts once both harnesses finish that case in single mode. Team pairs work the same way. A provider failure pauses collection without scoring the unfinished investigation. Request, token, tool and median time comparisons use pairs with two valid reports. Timing includes pacing. Excluded attempts can consume quota.
 
-**Live results.** Read the [Gemini summary](../benchmarks/results/harnesses-gemini.json) from the top. Check `status` and the number of `paired_cases` for each mode first. Under `paired_outcomes`, you can see whether the harnesses solved the same cases or made different mistakes. Two equal scores can hide a difference in which incidents each harness diagnosed.
+## What happened in the live run?
+
+**Partial results.** Gemini's daily quota paused the [live comparison](../benchmarks/results/harnesses-gemini.json) after 22 of 128 investigations. Five incidents have all four outcomes. On case 15 both teams finished before the single-agent runs, so the two rows cover different numbers of incidents.
+
+| Mode | Paired cases | OpenAI Agents correct | Antigravity correct | Both correct | Both missed |
+| --- | --- | --- | --- | --- | --- |
+| Single | 5 | 2 | 2 | 1 | 2 |
+| Team | 6 | 2 | 3 | 2 | 3 |
+
+These early results give us two examples worth inspecting. There are too few pairs to recommend a harness.
+
+- **Equal scores hid different mistakes.** With a single agent, Antigravity identified Redis on case 10 and OpenAI Agents correctly withheld judgment on case 11. Both identified the frontend stall on case 12.
+- **Finding evidence didn't guarantee a diagnosis.** In [case 14](../benchmarks/heldout/snapshots/14.json), the order took 1,594 ms and the PostgreSQL update alone took 1,501 ms. A log records a lock timeout and the blocked session count rose from 0 to 28. Both teams cited a labeled signal. Neither matched the required service and status.
+
+Five interrupted attempts are excluded from the score. Rejected reports still count as misses. Only three single-agent pairs and four team pairs produced two valid reports, so usage totals describe those subsets. Check `paired_outcomes` in the summary to see where the harnesses disagreed.
 
 **Local baseline.** [Deterministic rules with local search](../benchmarks/results/rules-heldout.json) matched 28/32, including 11/12 correct abstentions. They blamed checkout on case 21 and withheld a diagnosis on three labeled faults. The live comparison uses Pinecone hybrid search. A head-to-head harness comparison needs the same cases and retrieval settings on both sides.
 

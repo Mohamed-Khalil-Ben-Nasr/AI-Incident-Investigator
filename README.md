@@ -221,7 +221,7 @@ These were live Gemini calls on synthetic data. The Docker capture in case 09 is
 
 To separate the effect of the harness from the effect of delegation, we added **32 new synthetic incidents**. Each case gets four investigations, switching between OpenAI Agents and Antigravity in both single and team mode. Gemini, role budgets, evidence and scoring stay fixed.
 
-The [rules baseline](benchmarks/results/rules-heldout.json) matched 28/32. It blamed checkout in [case 21](benchmarks/heldout/snapshots/21.json) because it saw a timeout there. The missing downstream spans leave the cause unresolved. Can an agent spot that gap? [Follow the harness experiment](docs/harnesses.md) to see how the comparison works and how to read the results.
+The [local rules baseline](benchmarks/results/rules-heldout.json) matched 28/32. The live experiment is still in progress. One early lesson comes from [case 14](benchmarks/heldout/snapshots/14.json). Both teams cited relevant PostgreSQL evidence, but neither matched the diagnosis. Finding a signal and identifying the cause are separate skills. [Follow the harness experiment](docs/harnesses.md) to see how each is measured.
 
 ## 7. Debug the investigator itself
 
